@@ -1,0 +1,3067 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOXD | منصة الخدمات الاستشارية المالية ولوحة الإدارة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0a0d12',
+                        charcoal: '#11161f',
+                        slateDark: '#171e2b',
+                        emeraldAccent: '#10b981',
+                        goldAccent: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & Glassmorphism Enhancements */
+        body {
+            background-color: #0a0d12;
+            color: #f3f4f6;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .glass-card {
+            background: rgba(17, 22, 31, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .glass-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card-hover:hover {
+            border-color: rgba(16, 185, 129, 0.35);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -15px rgba(16, 185, 129, 0.12);
+        }
+
+        .gold-glow {
+            box-shadow: 0 0 30px -5px rgba(245, 158, 11, 0.2);
+        }
+
+        .emerald-glow {
+            box-shadow: 0 0 35px -5px rgba(16, 185, 129, 0.25);
+        }
+
+        .bg-grid-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* Extra glass finish */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(23, 30, 43, 0.55), rgba(17, 22, 31, 0.38));
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 50px -30px rgba(0, 0, 0, 0.75);
+        }
+        .glass-card[class*="bg-charcoal"] {
+            background: linear-gradient(145deg, rgba(23, 30, 43, 0.72), rgba(17, 22, 31, 0.6));
+            backdrop-filter: blur(26px) saturate(170%);
+            -webkit-backdrop-filter: blur(26px) saturate(170%);
+        }
+        #adminView [class*="bg-obsidian/"], #clientChatModal [class*="bg-obsidian/"], #requestDetailModal [class*="bg-obsidian/"] {
+            background-color: rgba(10, 13, 18, 0.38);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select {
+            background-color: rgba(10, 13, 18, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .social-btn {
+            width: 2.25rem; height: 2.25rem;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 9999px;
+            color: #d1d5db;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: all .25s ease;
+        }
+        a.social-btn:hover { color: #10b981; border-color: rgba(16, 185, 129, 0.55); transform: translateY(-2px); box-shadow: 0 8px 20px -8px rgba(16, 185, 129, 0.55); }
+        .social-btn.off { opacity: 0.35; cursor: default; }
+
+        /* Light laser effects */
+        .laser-text {
+            display: inline-block;
+            background-image: linear-gradient(90deg, #10b981, #f59e0b, #10b981);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            padding: 0.18em 0.04em;
+            animation: laserShift 6s linear infinite;
+        }
+        .laser-beam {
+            position: absolute;
+            left: -20%;
+            width: 140%;
+            height: 1px;
+            pointer-events: none;
+            opacity: 0.55;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.9), transparent);
+            box-shadow: 0 0 10px 1px rgba(16, 185, 129, 0.35);
+            animation: laserScan 9s ease-in-out infinite;
+        }
+        #laserBackdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .laser-beam.slow { animation-duration: 15s; animation-delay: -8s; }
+        .laser-beam.amber {
+            background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.9), transparent);
+            box-shadow: 0 0 10px 1px rgba(245, 158, 11, 0.3);
+            animation-duration: 12s;
+            animation-delay: -4s;
+        }
+        /* Luxury glass sections */
+        .glass-section {
+            position: relative;
+            background: linear-gradient(180deg, rgba(23, 30, 43, 0.38), rgba(10, 13, 18, 0.18));
+            backdrop-filter: blur(14px) saturate(150%);
+            -webkit-backdrop-filter: blur(14px) saturate(150%);
+            border-top: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 90px rgba(16, 185, 129, 0.035);
+        }
+        .glass-section::before {
+            content: '';
+            position: absolute;
+            top: -1px; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.95), rgba(245, 158, 11, 0.95), transparent) no-repeat;
+            background-size: 35% 100%;
+            animation: laserEdge 7s linear infinite;
+            pointer-events: none;
+        }
+        .glass-section .glass-card {
+            background: rgba(17, 22, 31, 0.42);
+            border-color: rgba(255, 255, 255, 0.11);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -22px rgba(0, 0, 0, 0.6);
+        }
+        @keyframes laserEdge { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+        @keyframes laserShift { to { background-position: -200% 0; } }
+        @keyframes laserScan {
+            0% { top: 12%; transform: rotate(-4deg); }
+            50% { top: 82%; transform: rotate(3deg); }
+            100% { top: 12%; transform: rotate(-4deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .laser-text, .laser-beam, .glass-section::before { animation: none; }
+        }
+
+        /* Hero gallery */
+        .gallery-slide { opacity: 0; transform: scale(1.07); transition: opacity .9s ease, transform 7s ease-out; }
+        .gallery-slide.active { opacity: 1; transform: scale(1); }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0d12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-obsidian bg-grid-pattern selection:bg-emerald-500/30 selection:text-emerald-200">
+    <!-- Page-wide laser backdrop (visible through the glass sections) -->
+    <div id="laserBackdrop" aria-hidden="true">
+        <div class="laser-beam"></div>
+        <div class="laser-beam amber"></div>
+        <div class="laser-beam slow"></div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <!-- Gallery Lightbox -->
+    <div id="galleryLightbox" class="hidden fixed inset-0 z-[90] bg-black/95 items-center justify-center p-4 sm:p-10" onclick="closeModal('galleryLightbox')">
+        <button onclick="closeModal('galleryLightbox')" title="إغلاق" class="absolute top-4 right-4 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="event.stopPropagation(); stepGallery(1)" title="التالي" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-amber-500 hover:text-obsidian text-white transition-all"><i data-lucide="chevron-left" class="w-6 h-6"></i></button>
+        <button onclick="event.stopPropagation(); stepGallery(-1)" title="السابق" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-amber-500 hover:text-obsidian text-white transition-all"><i data-lucide="chevron-right" class="w-6 h-6"></i></button>
+        <img id="lightboxImg" alt="" onclick="event.stopPropagation()" class="max-w-full max-h-full object-contain rounded-2xl shadow-2xl border border-white/10">
+    </div>
+
+    <!-- Request Success Modal -->
+    <div id="requestSuccessModal" class="fixed inset-0 z-[96] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-card bg-charcoal border border-emerald-500/30 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl text-center emerald-glow">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-white mb-1">تم استلام طلبك بنجاح</h3>
+            <p class="text-xs text-gray-400 mb-5">سيقوم مستشار NOXD بمراجعة التفاصيل والتواصل معك.</p>
+            <span class="text-[11px] text-gray-400 block mb-2">رقم المرجع الخاص بك</span>
+            <div class="flex items-center gap-2 bg-obsidian/80 border border-amber-500/30 rounded-2xl p-2 pr-4 mb-4">
+                <span id="successRequestId" dir="ltr" class="flex-1 text-3xl font-extrabold text-amber-400 font-mono tracking-widest text-center select-all"></span>
+                <button type="button" onclick="copyRequestNumber()" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500 text-amber-400 hover:text-obsidian font-bold text-xs px-3.5 py-3 rounded-xl transition-all">
+                    <i data-lucide="copy" class="w-4 h-4"></i><span id="copyRequestLabel">نسخ</span>
+                </button>
+            </div>
+            <div class="flex items-start gap-2.5 text-right bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3.5 mb-5">
+                <i data-lucide="bookmark" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                <p class="text-xs text-amber-100 leading-relaxed">احفظ هذا الرقم أو انسخه الآن؛ ستحتاجه لاحقاً للوصول إلى محادثتك مع المستشار ومتابعة حالة طلبك. كما حفظناه على جهازك لتجده بنقرة واحدة في نافذة المتابعة.</p>
+            </div>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeModal('requestSuccessModal')" class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 font-bold text-sm py-2.5 rounded-xl transition-all">إغلاق</button>
+                <button type="button" onclick="openChatFromSuccess()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold text-sm py-2.5 rounded-xl transition-all">فتح المحادثة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Dialog -->
+    <div id="confirmModal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-card bg-charcoal border border-white/15 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-red-500/10 border border-red-500/25 flex items-center justify-center text-red-400">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <p id="confirmMessage" class="text-sm text-gray-200 leading-relaxed mb-5"></p>
+            <div class="flex gap-3">
+                <button id="confirmCancelBtn" class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 font-bold text-sm py-2.5 rounded-xl transition-all">إلغاء</button>
+                <button id="confirmOkBtn" class="flex-1 bg-red-500 hover:bg-red-400 text-white font-extrabold text-sm py-2.5 rounded-xl transition-all">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Top Navigation (Client-Focused Navbar with Interactive NOXD Logo Portal) -->
+    <header class="sticky top-0 z-40 glass-card border-b border-white/10 w-full">
+        <div class="w-full max-w-none px-4 sm:px-6 lg:px-10">
+            <div class="flex items-center justify-between py-3.5 gap-4">
+                
+                <!-- Interactive Brand Logo Box (Triggers Admin Login Modal) -->
+                <div onclick="handleLogoClick()" title="NOXD للاستشارات المالية" class="group flex items-center gap-3.5 cursor-pointer select-none px-3 py-1.5 -mr-3 rounded-2xl border border-transparent hover:border-emerald-500/30 hover:bg-white/[0.03] transition-all duration-300">
+                    <div class="w-12 h-12 rounded-xl bg-[#f3f3f1] flex items-center justify-center shadow-lg shadow-emerald-500/15 border border-white/20 group-hover:scale-105 transition-transform p-1 overflow-hidden">
+                        <!-- Custom Vector Recreation of Uploaded NOXD Logo -->
+                        <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="navyDark" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#2e4156" />
+                                    <stop offset="50%" stop-color="#1b2a3c" />
+                                    <stop offset="100%" stop-color="#0f1926" />
+                                </linearGradient>
+                                <linearGradient id="silverFace" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#e5eaf0" />
+                                    <stop offset="45%" stop-color="#96a5b5" />
+                                    <stop offset="100%" stop-color="#45586d" />
+                                </linearGradient>
+                                <linearGradient id="ringGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#121e2d" />
+                                    <stop offset="50%" stop-color="#24374c" />
+                                    <stop offset="100%" stop-color="#53687e" />
+                                </linearGradient>
+                            </defs>
+                            <!-- Outer Broken Circle Arc -->
+                            <path d="M 46 66 A 68 68 0 0 1 135 34" fill="none" stroke="url(#ringGrad)" stroke-width="14" stroke-linecap="butt" />
+                            <path d="M 156 54 A 68 68 0 1 1 78 164" fill="none" stroke="url(#ringGrad)" stroke-width="14" stroke-linecap="butt" />
+                            <!-- Center Vertical Bar inside N -->
+                            <polygon points="62,48 75,36 75,112 62,98" fill="url(#navyDark)" />
+                            <polygon points="75,36 86,44 86,98 75,112" fill="url(#silverFace)" />
+                            <!-- Left Vertical Pillar of N -->
+                            <polygon points="16,52 28,64 28,172 16,172" fill="url(#navyDark)" />
+                            <polygon points="28,64 41,80 41,172 28,172" fill="#293c52" />
+                            <!-- Diagonal Downward Stroke of N -->
+                            <polygon points="16,52 28,52 80,114 80,130" fill="url(#silverFace)" />
+                            <polygon points="16,52 80,130 80,154 28,90" fill="url(#navyDark)" />
+                            <!-- Upward Rising Arrow Stroke -->
+                            <polygon points="80,114 152,32 162,42 80,130" fill="url(#silverFace)" />
+                            <polygon points="80,130 162,42 168,48 80,154" fill="url(#navyDark)" />
+                            <!-- Arrowhead -->
+                            <polygon points="134,26 184,12 164,38" fill="url(#silverFace)" />
+                            <polygon points="184,12 178,60 164,38" fill="url(#navyDark)" />
+                            <!-- OXD Typography -->
+                            <text x="106" y="134" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="25" fill="#172536" letter-spacing="0.5">OXD</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl font-black tracking-wider text-white group-hover:text-emerald-400 transition-colors" dir="ltr">NOXD</span>
+                            <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">استشارات مالية</span>
+                        </div>
+                        <p class="text-xs text-gray-400">الريادة في التخطيط المالي وإدارة الثروات</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Links (Client Portal) -->
+                <nav class="hidden xl:flex items-center gap-6 text-sm font-bold text-gray-300">
+                    <a href="#servicesSection" onclick="switchView('client')" class="hover:text-emerald-400 transition-colors">الخدمات الاستشارية</a>
+                    <a href="#aboutSection" onclick="switchView('client')" class="hover:text-emerald-400 transition-colors">نبذة عنا</a>
+                    <a href="#methodologySection" onclick="switchView('client')" class="hover:text-emerald-400 transition-colors">منهجية العمل</a>
+                    <a href="#insightsSection" onclick="switchView('client')" class="hover:text-emerald-400 transition-colors">التقارير والتحليلات</a>
+                </nav>
+
+                <!-- Quick CTA -->
+                <div class="flex items-center gap-2.5">
+                    <button id="btnBackToClientNav" onclick="switchView('client')" class="hidden items-center gap-2 glass-card hover:bg-white/10 text-emerald-400 border border-emerald-500/30 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-all">
+                        <i data-lucide="globe" class="w-4 h-4"></i>
+                        <span>واجهة العملاء</span>
+                    </button>
+                    <button onclick="openClientChatModal()" class="flex items-center gap-2 glass-card hover:bg-white/10 text-emerald-400 border border-emerald-500/30 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-all">
+                        <i data-lucide="message-square" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">متابعة ومراسلة المستشار</span>
+                        <span class="sm:hidden">المراسلة</span>
+                    </button>
+                    <button onclick="openBookingModal()" class="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-obsidian font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-amber-500/20">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                        <span>احجز استشارة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: CLIENT-FACING LANDING PAGE & BOOKING PORTAL (واجهة العملاء)   -->
+    <!-- ===================================================================== -->
+    <main id="clientView" class="w-full flex-grow transition-opacity duration-300">
+        
+        <!-- Hero Section -->
+        <section class="relative pt-14 pb-20 lg:pt-24 lg:pb-28 overflow-hidden w-full">
+            <!-- Decorative Ambient Orbs -->
+            <div class="absolute top-10 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="w-full max-w-none px-4 sm:px-6 lg:px-10 relative z-10">
+                <div class="max-w-5xl mx-auto text-center space-y-7">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card border border-emerald-500/30 text-emerald-400 text-xs sm:text-sm font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span data-cms="heroBadge">NOXD • شريكك الاستراتيجي للنمو المالي المستدام</span>
+                    </div>
+
+                    <h1 data-cms="heroTitle" class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight"><span class="block">نحوّل الأرقام المعقدة إلى قرارات</span><span class="block mt-2"><span class="laser-text">استثمارية رابحة</span></span></h1>
+
+                    <p data-cms="heroSubtitle" class="text-base sm:text-lg text-gray-300 leading-relaxed max-w-2xl mx-auto">
+                        في NOXD نقدم حلولاً استشارية مالية متكاملة للشركات ورواد الأعمال والمستثمرين؛ بدءاً من هيكلة التدفقات النقدية ودراسات الجدوى، وصولاً إلى إدارة المحافظ وتنمية الأرباح بأعلى معايير الدقة والشفافية.
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+                        <button onclick="openBookingModal()" class="w-full sm:w-auto flex items-center justify-center gap-2.5 bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold text-base px-8 py-4 rounded-2xl transition-all emerald-glow">
+                            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                            <span>احجز استشارتك الآن</span>
+                        </button>
+                        <button onclick="openClientChatModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 glass-card hover:bg-white/5 text-white font-bold text-base px-8 py-4 rounded-2xl border border-white/15 transition-all">
+                            <i data-lucide="message-circle" class="w-5 h-5 text-amber-400"></i>
+                            <span>تواصل مع المستشار عبر الموقع</span>
+                        </button>
+                    </div>
+
+                    <!-- Hero Gallery (managed from admin: upload / show / stop) -->
+                    <div id="heroGallery" class="hidden pt-8 mt-6 border-t border-white/10 max-w-5xl mx-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Grid Section (الخدمات الاستشارية - بدون أسعار للجمهور) -->
+        <section id="servicesSection" class="py-16 glass-section w-full">
+            <div class="w-full max-w-none px-4 sm:px-6 lg:px-10">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div>
+                        <span class="text-emerald-400 font-bold text-sm tracking-wider">خبرات NOXD التخصصية</span>
+                        <h2 data-cms="servicesTitle" class="text-2xl sm:text-4xl font-extrabold text-white mt-1">الخدمات الاستشارية المالية</h2>
+                        <p data-cms="servicesSubtitle" class="text-gray-400 text-sm sm:text-base mt-2 max-w-2xl">
+                            باقة متكاملة من الخدمات المصممة لتعزيز الكفاءة المالية لشركتك؛ يتم تحديد نطاق العمل والتكلفة بعد التقييم والتواصل المباشر.
+                        </p>
+                    </div>
+                    <div class="text-xs text-gray-400 flex items-center gap-2 bg-obsidian/70 px-3.5 py-2 rounded-xl border border-white/10">
+                        <i data-lucide="handshake" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>التسعير مخصص لكل حالة بعد دراسة المتطلبات</span>
+                    </div>
+                </div>
+
+                <!-- Dynamic Services Container -->
+                <div id="clientServicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- About Us Section (نبذة عنا) -->
+        <section id="aboutSection" class="py-16 glass-section w-full">
+            <div class="w-full max-w-none px-4 sm:px-6 lg:px-10">
+                <div class="glass-card rounded-3xl p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <span class="text-emerald-400 font-bold text-sm">من نحن • NOXD المالية</span>
+                        <h2 data-cms="aboutTitle" class="text-2xl sm:text-4xl font-extrabold text-white">نبذة عن شركة NOXD للاستشارات المالية</h2>
+                        <p data-cms="aboutBody" class="text-gray-300 text-sm sm:text-base leading-relaxed">
+                            تأسست NOXD لتكون المرجع الاستشاري الموثوق للشركات الناشئة والمؤسسات القائمة والمستثمرين. نجمع بين التحليل المالي الكمي والخبرة التنفيذية لتصميم خطط نمو واقعية، وتعزيز السيولة، وبناء هياكل مالية قادرة على الصمود أمام التقلبات الاقتصادية.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 text-sm text-gray-200">
+                            <div class="flex items-center gap-2.5 bg-obsidian/70 p-3 rounded-xl border border-white/10">
+                                <i data-lucide="award" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                                <span data-cms="aboutPoint1">رؤية تحليلية مبنية على البيانات الحقيقية</span>
+                            </div>
+                            <div class="flex items-center gap-2.5 bg-obsidian/70 p-3 rounded-xl border border-white/10">
+                                <i data-lucide="lock" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                                <span data-cms="aboutPoint2">سرية تامة وحماية كاملة لبيانات العملاء</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                        <div class="bg-obsidian/80 p-5 rounded-2xl border border-white/10">
+                            <div class="text-2xl font-extrabold text-emerald-400">+12</div>
+                            <div class="text-xs text-gray-400 mt-1">سنوات خبرة تراكمية في التحليل والتمويل</div>
+                        </div>
+                        <div class="bg-obsidian/80 p-5 rounded-2xl border border-white/10">
+                            <div class="text-2xl font-extrabold text-amber-400">24 ساعة</div>
+                            <div class="text-xs text-gray-400 mt-1">متوسط زمن الاستجابة وتأكيد المواعيد</div>
+                        </div>
+                        <div class="bg-obsidian/80 p-5 rounded-2xl border border-white/10 col-span-2">
+                            <div class="text-sm font-bold text-white mb-1">رسالتنا في NOXD</div>
+                            <p data-cms="aboutMission" class="text-xs text-gray-400 leading-relaxed">تمكين أصحاب القرار من رؤية الصورة المالية بوضوح تام وتحويل التحديات التشغيلية إلى فرص توسع مستدامة.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Addition 1: Working Methodology Section (منهجية العمل) -->
+        <section id="methodologySection" class="py-16 glass-section w-full">
+            <div class="w-full max-w-none px-4 sm:px-6 lg:px-10">
+                <div class="mb-10">
+                    <span class="text-amber-400 font-bold text-sm">خطوات واضحة ومنظمة</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">منهجية العمل في NOXD</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="glass-card glass-card-hover rounded-2xl p-6">
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">01 • التشخيص</span>
+                        <h3 class="text-lg font-bold text-white mt-3 mb-2">فحص الوضع المالي</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">مراجعة القوائم والتدفقات النقدية وتحديد مواطن القوة والهدر المالي.</p>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-6">
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400">02 • النمذجة</span>
+                        <h3 class="text-lg font-bold text-white mt-3 mb-2">بناء الخطط والنماذج</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">إعداد الموازنات التقديرية وسيناريوهات النمو ونقطة التعادل بدقة.</p>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-6">
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400">03 • التنفيذ</span>
+                        <h3 class="text-lg font-bold text-white mt-3 mb-2">تطبيق التوصيات</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">مرافقة فريق الإدارة لتطبيق الضوابط المالية وتحسين هوامش الربح.</p>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-6">
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-400">04 • المتابعة</span>
+                        <h3 class="text-lg font-bold text-white mt-3 mb-2">مراقبة المؤشرات (KPIs)</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">قياس الأداء بشكل دوري وتحديث الخطط وفق متغيرات السوق.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Addition 2: Financial Reports & Insights Section (التقارير والتحليلات) -->
+        <section id="insightsSection" class="py-16 glass-section w-full">
+            <div class="w-full max-w-none px-4 sm:px-6 lg:px-10">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <span class="text-emerald-400 font-bold text-sm">قراءات السوق والأداء</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">التقارير والتحليلات المالية</h2>
+                    </div>
+                    <button onclick="openBookingModal()" class="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1.5">
+                        <span>اطلب تحليلاً مخصصاً لنشاطك</span>
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-card glass-card-hover rounded-2xl p-6">
+                        <div class="text-xs text-emerald-400 font-bold mb-2">تحليل السيولة</div>
+                        <h3 class="text-lg font-bold text-white mb-2">كيف تحمي شركتك من شح الكاش خلال التوسع؟</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mb-4">أهم الممارسات لإدارة دورة التحصيل والدفع وتجنب اختناقات السيولة في المشاريع سريعة النمو.</p>
+                        <button onclick="openBookingModal('إدارة التدفقات النقدية والميزانيات')" class="text-xs font-bold text-white hover:text-emerald-400">حجز استشارة حول الموضوع ←</button>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-6">
+                        <div class="text-xs text-amber-400 font-bold mb-2">دراسات الجدوى</div>
+                        <h3 class="text-lg font-bold text-white mb-2">معايير تقييم جدوى المشاريع قبل ضخ رأس المال</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mb-4">قراءة متوازنة لفترة الاسترداد، صافي القيمة الحالية، واختبارات الحساسية للتكاليف التشغيلية.</p>
+                        <button onclick="openBookingModal('دراسات الجدوى الاقتصادية والمالية')" class="text-xs font-bold text-white hover:text-amber-400">حجز استشارة حول الموضوع ←</button>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-6">
+                        <div class="text-xs text-blue-400 font-bold mb-2">هيكلة التكاليف</div>
+                        <h3 class="text-lg font-bold text-white mb-2">رفع هامش صافي الربح عبر ضبط المصروفات الثابتة</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mb-4">أساليب عملية لإعادة ترتيب الأولويات المالية وتحسين كفاءة الإنفاق دون الإضرار بجودة التشغيل.</p>
+                        <button onclick="openBookingModal('إعادة هيكلة الديون وضبط التكاليف')" class="text-xs font-bold text-white hover:text-blue-400">حجز استشارة حول الموضوع ←</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Addition 3: FAQ Section (الأسئلة الشائعة) -->
+        <section id="faqSection" class="py-16 glass-section w-full">
+            <div class="w-full max-w-none px-4 sm:px-6 lg:px-10">
+                <div class="mb-10">
+                    <span class="text-emerald-400 font-bold text-sm">إجابات سريعة</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">الأسئلة الشائعة</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="text-base font-bold text-white mb-2">كيف يتم حجز جلسة استشارية مع NOXD؟</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">اضغط على زر «احجز استشارة»، واختر الخدمة المناسبة والموعد المفضل، وسيتواصل فريقنا لتأكيد الجلسة وترتيب التفاصيل.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="text-base font-bold text-white mb-2">هل تناسب خدماتكم الشركات الناشئة والأفراد؟</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">نعم، نقدم خدمات مخصصة للشركات الناشئة والمؤسسات الصغيرة والمتوسطة والمستثمرين الأفراد بحسب طبيعة كل حالة.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="text-base font-bold text-white mb-2">كيف تضمنون سرية البيانات المالية؟</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">نلتزم بأعلى معايير السرية والخصوصية في التعامل مع كافة القوائم والوثائق والبيانات المالية الخاصة بعملائنا.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Us Section (تواصل معنا) -->
+        <section id="contactSection" class="py-16 glass-section w-full">
+            <div class="w-full max-w-none px-4 sm:px-6 lg:px-10">
+                <div class="glass-card rounded-3xl p-8 sm:p-10 border border-emerald-500/30 bg-gradient-to-l from-emerald-950/40 via-charcoal to-charcoal flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+                    <div class="space-y-3 max-w-2xl">
+                        <span class="text-amber-400 font-bold text-sm">تواصل معنا</span>
+                        <h3 data-cms="contactTitle" class="text-2xl sm:text-3xl font-extrabold text-white">هل لديك استفسار مالي خاص بشركتك؟</h3>
+                        <p data-cms="contactSubtitle" class="text-gray-300 text-sm sm:text-base">احجز موعدك الآن أو تواصل مباشرة مع مستشاري NOXD عبر نظام المحادثة الفوري داخل الموقع.</p>
+                        <div class="flex flex-wrap items-center gap-4 pt-2 text-xs text-gray-300">
+                            <span class="inline-flex items-center gap-1.5 bg-obsidian/70 px-3 py-1.5 rounded-xl border border-white/10">
+                                <i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span data-cms="contactEmail" dir="ltr">advisory@noxd-finance.com</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 bg-obsidian/70 px-3 py-1.5 rounded-xl border border-white/10">
+                                <i data-lucide="phone" class="w-3.5 h-3.5 text-amber-400"></i>
+                                <span data-cms="contactPhone" dir="ltr">+964 770 000 0000</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 bg-obsidian/70 px-3 py-1.5 rounded-xl border border-white/10">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span data-cms="contactHours">الأحد – الخميس • 09:00 ص – 08:00 م</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                        <button onclick="openClientChatModal()" class="bg-white/10 hover:bg-white/15 text-white border border-white/15 font-extrabold px-6 py-4 rounded-2xl transition-all flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-5 h-5 text-amber-400"></i>
+                            <span>محادثة مباشرة</span>
+                        </button>
+                        <button onclick="openBookingModal()" class="bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold px-8 py-4 rounded-2xl transition-all emerald-glow flex items-center gap-2.5">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                            <span>إرسال طلب استشارة</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: ADVISOR ADMIN DASHBOARD (لوحة إدارة المستشار - NOXD)          -->
+    <!-- ===================================================================== -->
+    <main id="adminView" class="hidden w-full flex-grow py-8 transition-opacity duration-300">
+        <div class="w-full max-w-none px-4 sm:px-6 lg:px-10 space-y-8">
+            
+            <!-- Admin Header Bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/10">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">لوحة إدارة المستشار المالي • <span class="text-emerald-400" dir="ltr">NOXD</span></h1>
+                        <span id="adminRoleBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-400 border border-amber-500/30">صلاحية: Super Admin</span>
+                    </div>
+                    <p id="adminRoleDesc" class="text-gray-400 text-sm mt-1">إدارة طلبات الاستشارة، تعديل أسعار الخدمات، ومتابعة الجلسات وسجل النظام.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="switchView('client')" class="flex items-center gap-2 glass-card hover:bg-white/10 text-emerald-400 border border-emerald-500/30 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        <span>العودة لواجهة العملاء</span>
+                    </button>
+                    <button id="btnAdminAddService" onclick="openAddServiceModal()" class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-emerald-500/20">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>إضافة خدمة</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="flex items-center gap-2 bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards (4 Cards) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- KPI 1 -->
+                <div class="glass-card rounded-2xl p-5 border-r-4 border-r-blue-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-400 font-medium">إجمالي الطلبات</span>
+                        <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
+                            <i data-lucide="inbox" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline justify-between">
+                        <span id="kpiTotalRequests" class="text-3xl font-extrabold text-white">0</span>
+                        <span id="kpiPendingSub" class="text-xs text-amber-400 font-semibold">0 قيد الانتظار</span>
+                    </div>
+                </div>
+
+                <!-- KPI 2 -->
+                <div class="glass-card rounded-2xl p-5 border-r-4 border-r-emerald-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-400 font-medium">الاستشارات المؤكدة</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline justify-between">
+                        <span id="kpiConfirmedRequests" class="text-3xl font-extrabold text-emerald-400">0</span>
+                        <span id="kpiCompletedSub" class="text-xs text-gray-400">0 مكتملة</span>
+                    </div>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="glass-card rounded-2xl p-5 border-r-4 border-r-amber-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-400 font-medium">الإيرادات المتوقعة</span>
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                            <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline justify-between">
+                        <span id="kpiExpectedRevenue" class="text-3xl font-extrabold text-amber-400">$0</span>
+                        <span class="text-xs text-emerald-400 font-semibold">مؤكدة + مكتملة</span>
+                    </div>
+                </div>
+
+                <!-- KPI 4 -->
+                <div class="glass-card rounded-2xl p-5 border-r-4 border-r-purple-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-400 font-medium">العملاء النشطون</span>
+                        <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline justify-between">
+                        <span id="kpiActiveClients" class="text-3xl font-extrabold text-white">0</span>
+                        <span class="text-xs text-gray-400">شركات وأفراد</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Admin Grid: Consultation Requests Table + Right Sidebar (Schedule & Notes) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left 8 Cols: Consultation Requests Management Table -->
+                <div class="lg:col-span-8 glass-card rounded-3xl p-6 flex flex-col">
+                    <div class="flex flex-col gap-4 mb-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="clipboard-list" class="w-5 h-5 text-emerald-400"></i>
+                                    <span>إدارة طلبات الاستشارة</span>
+                                </h2>
+                                <p class="text-xs text-gray-400 mt-0.5">راجع الطلبات الواردة من واجهة العملاء، غيّر حالتها، أو أضف ملاحظاتك.</p>
+                            </div>
+
+                            <!-- Filter Pills -->
+                            <div class="flex flex-wrap gap-1.5 bg-obsidian/80 p-1 rounded-xl border border-white/10">
+                                <button onclick="setFilterStatus('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-obsidian transition-all">الكل</button>
+                                <button onclick="setFilterStatus('pending')" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition-all">قيد الانتظار</button>
+                                <button onclick="setFilterStatus('confirmed')" data-filter="confirmed" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition-all">مؤكد</button>
+                                <button onclick="setFilterStatus('completed')" data-filter="completed" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition-all">مكتمل</button>
+                                <button onclick="setFilterStatus('cancelled')" data-filter="cancelled" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition-all">ملغي</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="mb-4 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="requestSearchInput" oninput="renderRequestsTable()" placeholder="ابحث باسم العميل، الشركة، الخدمة، أو رقم الطلب..." class="w-full bg-obsidian/90 border border-white/10 focus:border-emerald-500/50 rounded-xl pr-10 pl-4 py-2.5 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none">
+                    </div>
+
+                    <!-- Responsive Table Wrapper -->
+                    <div class="overflow-x-auto flex-grow">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/10 text-xs text-gray-400 uppercase">
+                                    <th class="py-3.5 px-3 font-semibold">العميل / الشركة</th>
+                                    <th class="py-3.5 px-3 font-semibold">الخدمة المطلوبة</th>
+                                    <th class="py-3.5 px-3 font-semibold">الموعد المفضل</th>
+                                    <th class="py-3.5 px-3 font-semibold">المرفقات والرسائل</th>
+                                    <th class="py-3.5 px-3 font-semibold">الحالة</th>
+                                    <th class="py-3.5 px-3 font-semibold text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="requestsTableBody" class="divide-y divide-white/5 text-sm">
+                                <!-- Populated via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right 4 Cols: Confirmed Upcoming Sessions & Scratchpad -->
+                <div class="lg:col-span-4 space-y-6">
+                    <!-- Confirmed Sessions -->
+                    <div class="glass-card rounded-3xl p-6">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-4">
+                            <i data-lucide="calendar-check-2" class="w-5 h-5 text-emerald-400"></i>
+                            <span>الجلسات المؤكدة القادمة</span>
+                        </h3>
+                        <div id="upcomingSessionsList" class="space-y-3">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- New Messages Inbox -->
+                    <div class="glass-card rounded-3xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="messages-square" class="w-4 h-4 text-amber-400"></i>
+                                <span>الرسائل الجديدة</span>
+                            </h3>
+                            <span id="inboxBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-400 border border-amber-500/30">0</span>
+                        </div>
+                        <div id="messagesInboxList" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Advisor Quick Scratchpad -->
+                    <div class="glass-card rounded-3xl p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="notebook-pen" class="w-4 h-4 text-amber-400"></i>
+                                <span>مفكرة المستشار السريعة</span>
+                            </h3>
+                            <span id="notesSavedIndicator" class="text-[11px] text-emerald-400 opacity-0 transition-opacity">تم الحفظ ✓</span>
+                        </div>
+                        <textarea id="advisorScratchpad" rows="4" oninput="saveScratchpad()" placeholder="دوّن ملاحظاتك السريعة حول الأسواق أو متابعة العملاء..." class="w-full bg-obsidian/90 border border-white/10 focus:border-amber-500/50 rounded-2xl p-3.5 text-xs sm:text-sm text-gray-200 leading-relaxed focus:outline-none resize-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service & Pricing Manager Section (إدارة الخدمات) -->
+            <div class="glass-card rounded-3xl p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i>
+                            <span>إدارة الخدمات الاستشارية</span>
+                        </h2>
+                        <p class="text-xs text-gray-400 mt-1">تعديل تفاصيل الخدمات وحالات التوفر وإضافة خدمات جديدة متاح لحساب <strong class="text-amber-400">Super Admin</strong> (الأسعار مخفية عن العملاء وتُحدد بعد الاتفاق).</p>
+                    </div>
+                    <button id="btnAdminAddServiceCard" onclick="openAddServiceModal()" class="self-start sm:self-auto flex items-center gap-2 bg-white/10 hover:bg-emerald-500 hover:text-obsidian text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>إضافة خدمة استشارية</span>
+                    </button>
+                </div>
+
+                <div id="adminServicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Full Content Editor (CMS) Section (محرر نصوص النظام - Super Admin Only) -->
+            <div id="galleryAdminSection" class="glass-card rounded-3xl p-6 border border-amber-500/25">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="images" class="w-4 h-4 text-amber-400"></i>
+                            <span>معرض صور الواجهة</span>
+                        </h3>
+                        <p class="text-xs text-gray-400 mt-0.5">ارفع صوراً لتُعرض في الشريط الأول تحت العنوان. يمكنك إيقاف أي صورة أو إعادة عرضها أو حذفها.</p>
+                        <p id="galleryAdminCount" class="text-[11px] text-amber-400 font-bold mt-1"></p>
+                    </div>
+                    <label class="self-start sm:self-auto cursor-pointer flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>رفع صور</span>
+                        <input type="file" id="galleryUploadInput" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event)">
+                    </label>
+                </div>
+                <div id="galleryAdminGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+            </div>
+
+            <div id="socialEditorSection" class="glass-card rounded-3xl p-6 border border-emerald-500/25">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="share-2" class="w-4 h-4 text-emerald-400"></i>
+                    <span>أيقونات التواصل في التذييل</span>
+                </h3>
+                <p class="text-xs text-gray-400 mt-0.5 mb-4">املأ الحسابات لتتحول الأيقونات إلى روابط مباشرة. اترك الحقل فارغاً لتعطيل الأيقونة.</p>
+                <form onsubmit="handleSaveSocial(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">انستغرام</label>
+                        <input type="text" id="cms_socialInstagram" dir="ltr" placeholder="https://instagram.com/yourpage" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        <p class="text-[11px] text-gray-500 mt-1">رابط الحساب أو اسم المستخدم فقط</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">فيسبوك</label>
+                        <input type="text" id="cms_socialFacebook" dir="ltr" placeholder="https://facebook.com/yourpage" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        <p class="text-[11px] text-gray-500 mt-1">رابط الصفحة أو اسمها</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">X (تويتر)</label>
+                        <input type="text" id="cms_socialX" dir="ltr" placeholder="https://x.com/yourpage" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        <p class="text-[11px] text-gray-500 mt-1">رابط الحساب أو اسم المستخدم فقط</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">واتساب</label>
+                        <input type="text" id="cms_socialWhatsapp" dir="ltr" placeholder="9647701234567" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        <p class="text-[11px] text-gray-500 mt-1">رقم الهاتف مع رمز الدولة (يقبل 07701234567 أيضاً)</p>
+                    </div>
+                    <div class="sm:col-span-2 flex justify-end pt-1">
+                        <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold px-6 py-3 rounded-xl transition-all flex items-center gap-2 text-sm">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>حفظ أيقونات التواصل</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="cmsEditorSection" class="glass-card rounded-3xl p-6 border border-emerald-500/25">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="file-text" class="w-5 h-5 text-emerald-400"></i>
+                            <span>محرر نصوص ومحتوى الموقع (CMS)</span>
+                            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Super Admin فقط</span>
+                        </h2>
+                        <p class="text-xs text-gray-400 mt-1">عدّل أي عنوان أو فقرة نصية في واجهة العملاء وبيانات التواصل وسيتم تطبيقها فوراً في جميع أنحاء الموقع.</p>
+                    </div>
+                    <button onclick="resetCmsContent()" class="self-start sm:self-auto flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-300 transition-all">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>استعادة النصوص الافتراضية</span>
+                    </button>
+                </div>
+
+                <form onsubmit="handleSaveCmsContent(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">شارة الترحيب العلوية</label>
+                        <input type="text" id="cms_heroBadge" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">العنوان الرئيسي للموقع (Hero)</label>
+                        <input type="text" id="cms_heroTitle" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-300 mb-1">الوصف التعريفي الرئيسي</label>
+                        <textarea id="cms_heroSubtitle" rows="2" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">عنوان قسم الخدمات</label>
+                        <input type="text" id="cms_servicesTitle" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">وصف قسم الخدمات</label>
+                        <input type="text" id="cms_servicesSubtitle" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">عنوان قسم نبذة عنا</label>
+                        <input type="text" id="cms_aboutTitle" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">رسالة الشركة في NOXD</label>
+                        <input type="text" id="cms_aboutMission" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-300 mb-1">نص التعريف بالشركة (نبذة عنا)</label>
+                        <textarea id="cms_aboutBody" rows="2" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">عنوان قسم تواصل معنا</label>
+                        <input type="text" id="cms_contactTitle" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">البريد الإلكتروني للتواصل</label>
+                        <input type="text" id="cms_contactEmail" dir="ltr" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none text-left">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">رقم الهاتف الرسمي</label>
+                        <input type="text" id="cms_contactPhone" dir="ltr" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none text-left">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1">أوقات العمل</label>
+                        <input type="text" id="cms_contactHours" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div class="md:col-span-2 flex justify-end pt-2">
+                        <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold px-6 py-3 rounded-xl transition-all flex items-center gap-2 text-sm">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>حفظ ونشر جميع التعديلات النصية</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- System Audit Log (سجل النظام - Super Admin Only) -->
+            <div id="systemAuditLogSection" class="glass-card rounded-3xl p-6 border border-amber-500/25">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="scroll-text" class="w-5 h-5 text-amber-400"></i>
+                            <span>سجل النظام (Audit Log)</span>
+                            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Super Admin فقط</span>
+                        </h2>
+                        <p class="text-xs text-gray-400 mt-1">توثيق جميع عمليات التعديل، الإضافة، الحذف، وتغيير حالات الطلبات والخدمات.</p>
+                    </div>
+                    <button onclick="clearSystemLogs()" class="self-start sm:self-auto flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-red-500/15 border border-white/10 hover:border-red-500/30 text-xs font-bold text-gray-300 hover:text-red-300 transition-all">
+                        <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                        <span>مسح السجل</span>
+                    </button>
+                </div>
+                <div id="systemAuditLogList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Security Settings & Demo Reset Section (Super Admin Only) -->
+            <div id="adminSecuritySection" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 glass-card rounded-3xl p-6 border border-white/10">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="shield" class="w-4 h-4 text-emerald-400"></i>
+                                <span>تحديث بيانات دخول حساب Super Admin</span>
+                            </h3>
+                            <p class="text-xs text-gray-400 mt-0.5">تغيير اسم المستخدم وكلمة المرور الخاصة بحساب السوبر أدمن.</p>
+                        </div>
+                    </div>
+                    <form onsubmit="handleUpdateCredentials(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-300 mb-1.5">اسم المستخدم الجديد</label>
+                            <input type="text" id="newAdminUser" required class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none text-left" dir="ltr">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-300 mb-1.5">كلمة المرور الجديدة</label>
+                            <input type="password" id="newAdminPass" autocomplete="new-password" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none text-left" dir="ltr">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold py-2.5 px-4 rounded-xl transition-all text-sm">
+                            حفظ بيانات الدخول
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-4 glass-card rounded-3xl p-6 border border-white/10 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-white mb-1">إدارة البيانات التجريبية</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">يمكنك إعادة ضبط الخدمات والطلبات التجريبية إلى وضعها الافتراضي في أي وقت.</p>
+                    </div>
+                    <button onclick="resetDemoData()" class="mt-4 w-full flex items-center justify-center gap-2 bg-white/5 hover:bg-red-500/15 hover:border-red-500/40 border border-white/10 text-gray-300 hover:text-red-300 font-bold text-xs py-3 rounded-xl transition-all">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>استعادة البيانات التجريبية</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-section py-8 mt-12 w-full">
+        <div class="w-full max-w-none px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+            <div class="flex items-center gap-2">
+                <span class="font-extrabold text-white tracking-wider" dir="ltr">NOXD</span>
+                <span>للاستشارات المالية</span>
+                <span>•</span>
+                <span>جميع الحقوق محفوظة © 2026</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <a href="#aboutSection" onclick="switchView('client')" class="hover:text-emerald-400 transition-colors">نبذة عنا</a>
+                <span class="w-px h-5 bg-white/15"></span>
+                <div id="socialLinks" class="flex items-center gap-2"></div>
+                <button id="socialEditBtn" onclick="goEditSocial()" title="تعديل أيقونات التواصل (Super Admin)" class="hidden social-btn hover:text-amber-400"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 0: PROTECTED ADVISOR LOGIN MODAL (نموذج دخول المستشار - NOXD) -->
+    <!-- ===================================================================== -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="glass-card bg-charcoal border border-emerald-500/30 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeModal('adminLoginModal')" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-400 hover:text-white transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/25 border border-emerald-400/30 mb-3">
+                    <i data-lucide="lock" class="w-7 h-7 text-white"></i>
+                </div>
+                <h3 class="text-xl font-extrabold text-white">بوابة إدارة المستشار • <span class="text-emerald-400" dir="ltr">NOXD</span></h3>
+                <p class="text-xs text-gray-400 mt-1">اختر حساب <strong class="text-amber-400">Super Admin</strong> (تعديل كامل وسجل النظام) أو <strong class="text-emerald-400">General</strong> (عرض ومتابعة)</p>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">اسم المستخدم (Username)</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="loginUsername" required placeholder="superadmin أو general" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl pr-10 pl-3.5 py-3 text-sm text-white focus:outline-none text-left" dir="ltr">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">كلمة المرور (Password)</label>
+                    <div class="relative">
+                        <i data-lucide="key" class="w-4 h-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl pr-10 pl-3.5 py-3 text-sm text-white focus:outline-none text-left" dir="ltr">
+                    </div>
+                </div>
+
+                <p id="loginErrorMsg" class="hidden text-xs font-bold text-red-400 bg-red-500/10 border border-red-500/25 rounded-xl px-3.5 py-2.5 text-center">
+                    اسم المستخدم أو كلمة المرور غير صحيحة!
+                </p>
+
+                <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold py-3.5 rounded-xl transition-all emerald-glow flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-5 h-5"></i>
+                    <span>تسجيل الدخول للوحة الإدارة</span>
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: CLIENT CONSULTATION BOOKING MODAL (نموذج حجز استشارة)        -->
+    <!-- ===================================================================== -->
+    <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-card bg-charcoal border border-white/15 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeModal('bookingModal')" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-400 hover:text-white transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <i data-lucide="calendar-plus" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-extrabold text-white">حجز جلسة استشارة مالية</h3>
+                    <p class="text-xs text-gray-400">أدخل بياناتك وسيتواصل معك المستشار لتأكيد الموعد</p>
+                </div>
+            </div>
+
+            <form id="bookingForm" onsubmit="handleBookingSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">الاسم الكامل *</label>
+                        <input type="text" id="bookName" required placeholder="مثال: طارق المنصور" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">الشركة أو النشاط التجاري *</label>
+                        <input type="text" id="bookCompany" required placeholder="مثال: شركة الأفق للتجارة" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">رقم الجوال / واتساب *</label>
+                        <input type="tel" id="bookPhone" required placeholder="+964 770 000 0000" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none text-left" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">نوع الخدمة أو الباقة *</label>
+                        <select id="bookService" required class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">التاريخ المفضل *</label>
+                        <input type="date" id="bookDate" required class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">الوقت المفضل *</label>
+                        <select id="bookTime" required class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                            <option value="10:00 صباحاً">10:00 صباحاً</option>
+                            <option value="12:30 ظهراً">12:30 ظهراً</option>
+                            <option value="04:00 عصراً">04:00 عصراً</option>
+                            <option value="07:30 مساءً">07:30 مساءً</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">نبذة عن الهدف من الاستشارة</label>
+                    <textarea id="bookNotes" rows="3" placeholder="اشرح باختصار وضعك المالي الحالي أو التحدي الذي ترغب في مناقشته..." class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none resize-none"></textarea>
+                </div>
+
+                <!-- Optional Image Attachments Input -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">إرفاق صور أو مستندات مصورة (اختياري)</label>
+                    <label for="bookImagesInput" class="flex flex-col items-center justify-center gap-1.5 border border-dashed border-white/20 hover:border-emerald-500/50 bg-obsidian/70 rounded-2xl p-4 cursor-pointer transition-all">
+                        <i data-lucide="image-plus" class="w-6 h-6 text-emerald-400"></i>
+                        <span class="text-xs font-bold text-gray-200">اضغط لاختيار صورة أو أكثر (JPG, PNG, WEBP)</span>
+                        <span class="text-[11px] text-gray-500">يمكنك إرسال الطلب بدون صور أو إرفاق حتى 4 صور</span>
+                    </label>
+                    <input type="file" id="bookImagesInput" accept="image/*" multiple onchange="handleBookingImagesPreview(event)" class="hidden">
+                    <div id="bookImagesPreview" class="grid grid-cols-4 gap-2 mt-2.5"></div>
+                </div>
+
+                <div class="pt-2 flex items-center gap-3">
+                    <button type="submit" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold py-3.5 rounded-xl transition-all emerald-glow flex items-center justify-center gap-2">
+                        <i data-lucide="check" class="w-5 h-5"></i>
+                        <span>تأكيد إرسال الطلب</span>
+                    </button>
+                    <button type="button" onclick="closeModal('bookingModal')" class="px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 font-bold text-sm transition-all">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: REQUEST DETAILS, IMAGES & ADVISOR CHAT MODAL (تفاصيل الطلب)  -->
+    <!-- ===================================================================== -->
+    <div id="requestDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-card bg-charcoal border border-white/15 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeModal('requestDetailModal')" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <h3 class="text-xl font-extrabold text-white mb-1">تفاصيل طلب الاستشارة والمحادثة</h3>
+            <p id="detailReqId" class="text-xs text-gray-400 mb-5">#0000</p>
+
+            <div class="space-y-4 text-sm">
+                <div class="bg-obsidian/80 p-4 rounded-2xl border border-white/10 grid grid-cols-2 gap-3">
+                    <div>
+                        <span class="text-xs text-gray-400 block">اسم العميل</span>
+                        <span id="detailClientName" class="font-bold text-white"></span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">الشركة / النشاط</span>
+                        <span id="detailCompany" class="font-bold text-emerald-400"></span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">رقم التواصل</span>
+                        <span id="detailPhone" class="font-bold text-gray-200" dir="ltr"></span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">الموعد المطلوب</span>
+                        <span id="detailDateTime" class="font-bold text-amber-400"></span>
+                    </div>
+                    <div class="col-span-2 pt-2 border-t border-white/10">
+                        <span class="text-xs text-gray-400 block">الخدمة المطلوبة</span>
+                        <span id="detailService" class="font-bold text-white"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-xs font-bold text-gray-300 block mb-1">ملاحظات العميل:</span>
+                    <p id="detailClientNotes" class="bg-obsidian/60 p-3 rounded-xl border border-white/5 text-gray-300 text-xs leading-relaxed"></p>
+                </div>
+
+                <!-- Attached Images Viewer -->
+                <div id="detailImagesWrapper" class="hidden">
+                    <span class="text-xs font-bold text-emerald-400 block mb-2">الصور المرفقة من العميل:</span>
+                    <div id="detailImagesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                </div>
+
+                <!-- Internal Client-Advisor Messaging Thread -->
+                <div class="bg-obsidian/80 p-4 rounded-2xl border border-emerald-500/20 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-emerald-400 flex items-center gap-1.5">
+                            <i data-lucide="messages-square" class="w-4 h-4"></i>
+                            <span>المراسلة المباشرة مع العميل عبر الموقع</span>
+                        </span>
+                        <span class="text-[11px] text-gray-500">تظهر للعميل عند متابعة طلبه</span>
+                    </div>
+                    <div id="adminChatMessagesList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+                    <div id="adminChatReplyBox" class="flex items-center gap-2 pt-1">
+                        <input type="text" id="adminChatReplyInput" placeholder="اكتب رداً مباشراً للعميل (تحديد السعر أو تفاصيل الجلسة)..." class="flex-1 bg-charcoal border border-white/15 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none">
+                        <button type="button" onclick="sendAdminReplyToClient()" class="bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold px-4 py-2 rounded-xl text-xs transition-all">
+                            إرسال
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-amber-400 block mb-1.5">ملاحظات المستشار الخاصة (داخلية):</label>
+                    <textarea id="detailAdvisorNotes" rows="2" placeholder="ملاحظات داخلية لا تظهر للعميل..." class="w-full bg-obsidian border border-white/15 focus:border-amber-500 rounded-xl p-3 text-sm text-white focus:outline-none resize-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-2">
+                    <button onclick="saveAdvisorRequestNote()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-obsidian font-extrabold py-3 rounded-xl transition-all">
+                        حفظ ملاحظات المستشار
+                    </button>
+                    <button onclick="closeModal('requestDetailModal')" class="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 font-bold text-sm">
+                        إغلاق
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: CLIENT IN-SITE CHAT & TRACKING MODAL (تواصل العميل بالموقع)   -->
+    <!-- ===================================================================== -->
+    <div id="clientChatModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-card bg-charcoal border border-emerald-500/30 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeModal('clientChatModal')" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <i data-lucide="message-square" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-extrabold text-white">متابعة الطلب والتواصل مع مستشار NOXD</h3>
+                    <p class="text-xs text-gray-400">أدخل رقم مرجع الطلب (مثل 1000) لعرض حالة طلبك ومراسلة المستشار</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 mb-4">
+                <input type="text" id="clientTrackIdInput" placeholder="أدخل رقم الطلب مثل: 1000" class="flex-1 bg-obsidian border border-white/15 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none text-left" dir="ltr">
+                <button type="button" onclick="lookupClientRequestForChat()" class="bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold px-4 py-2.5 rounded-xl text-xs transition-all">
+                    عرض المحادثة
+                </button>
+            </div>
+
+            <div id="clientRecentIds" class="hidden flex-wrap items-center gap-2 mb-4 text-xs"></div>
+
+            <div id="clientChatActiveBox" class="hidden space-y-3">
+                <div class="bg-obsidian/80 p-3.5 rounded-2xl border border-white/10 flex items-center justify-between text-xs">
+                    <div>
+                        <span id="clientChatReqTitle" class="font-bold text-white block"></span>
+                        <span id="clientChatReqMeta" class="text-gray-400"></span>
+                    </div>
+                    <div id="clientChatStatusBadge"></div>
+                </div>
+
+                <div id="clientChatMessagesFeed" class="bg-obsidian/70 rounded-2xl p-3.5 border border-white/10 space-y-2.5 max-h-56 overflow-y-auto"></div>
+
+                <form onsubmit="handleClientSendMessage(event)" class="flex items-center gap-2">
+                    <input type="text" id="clientNewMessageInput" required placeholder="اكتب رسالتك أو استفسارك للمستشار هنا..." class="flex-1 bg-obsidian border border-white/15 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none">
+                    <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-obsidian font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all">
+                        إرسال
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: ADD / EDIT SERVICE MODAL (إضافة أو تعديل خدمة)               -->
+    <!-- ===================================================================== -->
+    <div id="serviceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-card bg-charcoal border border-white/15 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
+            <button onclick="closeModal('serviceModal')" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <h3 id="serviceModalTitle" class="text-xl font-extrabold text-white mb-5">إضافة خدمة استشارية جديدة</h3>
+
+            <form id="serviceForm" onsubmit="handleServiceFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="editServiceId">
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">عنوان الخدمة *</label>
+                    <input type="text" id="srvTitle" required placeholder="مثال: تقييم الشركات الناشئة" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1.5">وصف مختصر للخدمة *</label>
+                    <textarea id="srvDesc" rows="3" required placeholder="اشرح القيمة التي يحصل عليها العميل..." class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none resize-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">قيمة تقديرية داخلية ($ USD)</label>
+                        <input type="number" id="srvPrice" min="0" step="any" placeholder="0" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        <span class="text-[10px] text-gray-500">لا تظهر للعميل (للمتابعة الداخلية فقط)</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">حالة التوفر</label>
+                        <select id="srvAvailable" class="w-full bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                            <option value="true">متاحة للحجز</option>
+                            <option value="false">مكتملة العدد مؤقتاً</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex items-center gap-3">
+                    <button type="submit" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold py-3 rounded-xl transition-all">
+                        حفظ التغييرات
+                    </button>
+                    <button type="button" onclick="closeModal('serviceModal')" class="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 font-bold text-sm">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC & STATE MANAGEMENT                       -->
+    <!-- ===================================================================== -->
+    <script>
+        // Storage Keys
+        const STORAGE_KEYS = {
+            SERVICES: 'noxd_consulting_services_v1',
+            REQUESTS: 'noxd_consulting_requests_v1',
+            NOTES: 'noxd_advisor_scratchpad_v1',
+            CREDS: 'noxd_admin_credentials_v1',
+            AUTH: 'noxd_admin_session_auth_v1',
+            LOGS: 'noxd_system_audit_logs_v1',
+            CMS: 'noxd_cms_site_content_v1',
+            GALLERY: 'noxd_hero_gallery_v1',
+            COUNTER: 'noxd_request_counter_v1',
+            RECENT: 'noxd_client_recent_ids_v1'
+        };
+
+        // Helpers
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const nowTime = () => new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+        const refreshIcons = () => { if (window.lucide) window.lucide.createIcons(); };
+        function safeParse(raw) {
+            try { return raw ? JSON.parse(raw) : null; } catch { return null; }
+        }
+        function safeSet(key, value) {
+            try { localStorage.setItem(key, value); return true; }
+            catch { showToast('تعذر الحفظ: مساحة التخزين المحلية ممتلئة أو غير متاحة.', 'warning'); return false; }
+        }
+        function askConfirm(message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirmModal');
+                const ok = document.getElementById('confirmOkBtn');
+                const cancel = document.getElementById('confirmCancelBtn');
+                document.getElementById('confirmMessage').textContent = message;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                refreshIcons();
+                const done = (value) => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    ok.onclick = cancel.onclick = modal.onclick = null;
+                    resolve(value);
+                };
+                ok.onclick = () => done(true);
+                cancel.onclick = () => done(false);
+                modal.onclick = (e) => { if (e.target === modal) done(false); };
+            });
+        }
+
+        function rememberClientRequestId(id) {
+            const list = (safeParse(localStorage.getItem(STORAGE_KEYS.RECENT)) || []).filter(x => x !== id);
+            list.unshift(id);
+            safeSet(STORAGE_KEYS.RECENT, JSON.stringify(list.slice(0, 5)));
+        }
+
+        function renderClientRecentIds() {
+            const box = document.getElementById('clientRecentIds');
+            if (!box) return;
+            const list = safeParse(localStorage.getItem(STORAGE_KEYS.RECENT)) || [];
+            if (!list.length) { box.classList.add('hidden'); box.classList.remove('flex'); box.innerHTML = ''; return; }
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            box.innerHTML = `<span class="text-gray-400">طلباتك الأخيرة:</span>` + list.map(id =>
+                `<button type="button" onclick="openClientChatModal('${esc(id)}')" class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/25 border border-amber-500/25 text-amber-400 font-mono font-bold transition-all">#${esc(id)}</button>`
+            ).join('');
+        }
+
+        function showRequestSuccess(id) {
+            document.getElementById('successRequestId').textContent = id;
+            document.getElementById('copyRequestLabel').textContent = 'نسخ';
+            const modal = document.getElementById('requestSuccessModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshIcons();
+        }
+
+        async function copyRequestNumber() {
+            const num = document.getElementById('successRequestId').textContent;
+            let ok = false;
+            try { await navigator.clipboard.writeText(num); ok = true; } catch { /* fall back below */ }
+            if (!ok) {
+                const ta = document.createElement('textarea');
+                ta.value = num;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { ok = document.execCommand('copy'); } catch { ok = false; }
+                ta.remove();
+            }
+            document.getElementById('copyRequestLabel').textContent = ok ? 'تم النسخ ✓' : 'حدّد الرقم وانسخه';
+            if (ok) showToast('تم نسخ رقم المرجع', 'success');
+        }
+
+        function openChatFromSuccess() {
+            const id = document.getElementById('successRequestId').textContent;
+            closeModal('requestSuccessModal');
+            openClientChatModal(id);
+        }
+
+        function generateRequestId() {
+            const used = state.requests.map(r => parseInt(String(r.id).replace(/\D/g, ''), 10)).filter(n => n >= 1000);
+            const last = Math.max(Number(localStorage.getItem(STORAGE_KEYS.COUNTER)) || 999, 999, ...used);
+            safeSet(STORAGE_KEYS.COUNTER, String(last + 1));
+            return String(last + 1);
+        }
+
+        const DEFAULT_CMS = {
+            heroBadge: 'NOXD • شريكك الاستراتيجي للنمو المالي المستدام',
+            heroTitle: 'نحوّل الأرقام المعقدة إلى قرارات استثمارية رابحة',
+            heroSubtitle: 'في NOXD نقدم حلولاً استشارية مالية متكاملة للشركات ورواد الأعمال والمستثمرين؛ بدءاً من هيكلة التدفقات النقدية ودراسات الجدوى، وصولاً إلى إدارة المحافظ وتنمية الأرباح بأعلى معايير الدقة والشفافية.',
+            servicesTitle: 'الخدمات الاستشارية المالية',
+            servicesSubtitle: 'باقة متكاملة من الخدمات المصممة لتعزيز الكفاءة المالية لشركتك؛ يتم تحديد نطاق العمل والتكلفة بعد التقييم والتواصل المباشر.',
+            aboutTitle: 'نبذة عن شركة NOXD للاستشارات المالية',
+            aboutBody: 'تأسست NOXD لتكون المرجع الاستشاري الموثوق للشركات الناشئة والمؤسسات القائمة والمستثمرين. نجمع بين التحليل المالي الكمي والخبرة التنفيذية لتصميم خطط نمو واقعية، وتعزيز السيولة، وبناء هياكل مالية قادرة على الصمود أمام التقلبات الاقتصادية.',
+            aboutMission: 'تمكين أصحاب القرار من رؤية الصورة المالية بوضوح تام وتحويل التحديات التشغيلية إلى فرص توسع مستدامة.',
+            contactTitle: 'هل لديك استفسار مالي خاص بشركتك؟',
+            contactEmail: 'advisory@noxd-finance.com',
+            contactPhone: '+964 770 000 0000',
+            contactHours: 'الأحد – الخميس • 09:00 ص – 08:00 م',
+            socialInstagram: '',
+            socialFacebook: '',
+            socialX: '',
+            socialWhatsapp: ''
+        };
+
+        const DEFAULT_CREDENTIALS = {
+            superadmin: { username: 'superadmin', password: 'noxd2026' },
+            general: { username: 'general', password: 'gen2026' }
+        };
+
+        // Default Pre-populated Arabic Services Data
+        const DEFAULT_SERVICES = [
+            {
+                id: 'srv-1',
+                title: 'التخطيط المالي الاستراتيجي للشركات',
+                desc: 'وضع خارطة طريق مالية طويلة الأجل تحدد أهداف النمو، التوسع، وتوزيع الموارد بكفاءة عالية.',
+                price: 450,
+                icon: 'compass',
+                available: true
+            },
+            {
+                id: 'srv-2',
+                title: 'إدارة التدفقات النقدية والميزانيات',
+                desc: 'بناء أنظمة رقابة على السيولة النقدية لمنع العجز المالي وتعظيم الفوائض التشغيلية الشهرية.',
+                price: 350,
+                icon: 'wallet',
+                available: true
+            },
+            {
+                id: 'srv-3',
+                title: 'دراسات الجدوى الاقتصادية والمالية',
+                desc: 'تحليل شامل للمشاريع الجديدة والتوسعات يشمل التكاليف، الإيرادات المتوقعة، ونقطة التعادل.',
+                price: 750,
+                icon: 'file-bar-chart-2',
+                available: true
+            },
+            {
+                id: 'srv-4',
+                title: 'استشارات الاستثمار وتنويع المحافظ',
+                desc: 'توزيع الأصول بين الأسهم، الصكوك، والعقارات بناءً على شهية المخاطرة والعائد المستهدف.',
+                price: 500,
+                icon: 'pie-chart',
+                available: true
+            },
+            {
+                id: 'srv-5',
+                title: 'إعادة هيكلة الديون وضبط التكاليف',
+                desc: 'تحليل الالتزامات القائمة وإعادة جدولتها وتقليص المصروفات غير الضرورية لرفع صافي الربح.',
+                price: 600,
+                icon: 'shield-check',
+                available: true
+            },
+            {
+                id: 'srv-6',
+                title: 'التدقيق والمراجعة المالية الداخلية',
+                desc: 'فحص السجلات والقوائم المالية لاكتشاف الثغرات المحاسبية وضمان الامتثال المالي الكامل.',
+                price: 400,
+                icon: 'search-check',
+                available: true
+            }
+        ];
+
+        // Default Pre-populated Consultation Requests
+        const DEFAULT_REQUESTS = [
+            {
+                id: '104',
+                clientName: 'م. سامر العبدالله',
+                company: 'مجموعة البنيان للمقاولات',
+                phone: '+964 780 412 8890',
+                serviceTitle: 'إدارة التدفقات النقدية والميزانيات',
+                price: 350,
+                date: '2026-12-01',
+                time: '10:00 صباحاً',
+                status: 'confirmed', // pending, confirmed, completed, cancelled
+                clientNotes: 'نواجه فجوة زمنية بين تحصيل مستخلصات المشاريع ودفع رواتب المقاولين الفرعيين.',
+                advisorNotes: 'تم الاطلاع على الميزانية الأولية، سنقترح خط ائتمان تشغيلي وإعادة جدولة الدفعات.'
+            },
+            {
+                id: '105',
+                clientName: 'د. ريم الهاشمي',
+                company: 'مركز النخبة الطبي التخصصي',
+                phone: '+964 771 905 3321',
+                serviceTitle: 'دراسات الجدوى الاقتصادية والمالية',
+                price: 750,
+                date: '2026-12-03',
+                time: '04:00 عصراً',
+                status: 'pending',
+                clientNotes: 'نخطط لافتتاح فرع جديد في أربيل ونحتاج دراسة جدوى مالية دقيقة قبل التمويل.',
+                advisorNotes: ''
+            },
+            {
+                id: '106',
+                clientName: 'أحمد الكاظمي',
+                company: 'منصة سلة تك للتجارة الإلكترونية',
+                phone: '+964 750 611 2044',
+                serviceTitle: 'الباقة المتكاملة للشركات الناشئة ($650)',
+                price: 650,
+                date: '2026-12-05',
+                time: '12:30 ظهراً',
+                status: 'confirmed',
+                clientNotes: 'نستعد لجولة استثمارية أولى (Seed Round) ونحتاج تقييم الشركة وبناء نموذج مالي.',
+                advisorNotes: 'مراجعة مؤشرات النمو الشهري (MRR) ومعدل الاحتفاظ بالعملاء قبل الجلسة.'
+            },
+            {
+                id: '103',
+                clientName: 'كريم الدليمي',
+                company: 'مصنع الرافدين للصناعات الغذائية',
+                phone: '+964 772 300 9182',
+                serviceTitle: 'إعادة هيكلة الديون وضبط التكاليف',
+                price: 600,
+                date: '2026-11-25',
+                time: '07:30 مساءً',
+                status: 'completed',
+                clientNotes: 'ارتفاع تكاليف المواد الأولية أثر على هامش الربح بنسبة 14%.',
+                advisorNotes: 'تم تسليم خطة خفض الهدر التشغيلي وتوفير 18% من التكاليف الثابتة.'
+            }
+        ];
+
+        // Application State
+        let state = {
+            currentView: 'client',
+            filterStatus: 'all',
+            selectedRequestId: null,
+            activeClientChatReqId: null,
+            pendingBookingImages: [],
+            isAdminAuthenticated: false,
+            adminRole: null, // 'superadmin' | 'general'
+            credentials: JSON.parse(JSON.stringify(DEFAULT_CREDENTIALS)),
+            gallery: [],
+            cms: { ...DEFAULT_CMS },
+            services: [],
+            requests: [],
+            logs: [],
+            scratchpad: ''
+        };
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            setDefaultBookingDate();
+            renderAll();
+            renderGalleryAdmin();
+            renderHeroGallery();
+            refreshIcons();
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && document.getElementById('confirmModal').classList.contains('flex')) document.getElementById('confirmCancelBtn').click();
+                if (e.key === 'Escape') ['adminLoginModal', 'bookingModal', 'requestDetailModal', 'clientChatModal', 'serviceModal', 'galleryLightbox', 'requestSuccessModal'].forEach(closeModal);
+                if (isLightboxOpen() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) stepGallery(e.key === 'ArrowLeft' ? 1 : -1);
+            });
+        });
+
+        // Load or Seed LocalStorage
+        function loadStateFromStorage() {
+            const savedServices = localStorage.getItem(STORAGE_KEYS.SERVICES);
+            const savedRequests = localStorage.getItem(STORAGE_KEYS.REQUESTS);
+            const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+            const savedCreds = localStorage.getItem(STORAGE_KEYS.CREDS);
+            const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+            const savedCms = localStorage.getItem(STORAGE_KEYS.CMS);
+            const savedGallery = safeParse(localStorage.getItem(STORAGE_KEYS.GALLERY));
+            const savedAuth = sessionStorage.getItem(STORAGE_KEYS.AUTH);
+
+            const pSrv = safeParse(savedServices), pReq = safeParse(savedRequests), pLogs = safeParse(savedLogs);
+            state.services = Array.isArray(pSrv) && pSrv.length ? pSrv : JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+            state.requests = Array.isArray(pReq) ? pReq : JSON.parse(JSON.stringify(DEFAULT_REQUESTS));
+            // Migrate legacy ids ("REQ-104" -> "104")
+            let migrated = false;
+            state.requests.forEach(r => {
+                const clean = String(r.id).replace(/^REQ-/i, '');
+                if (clean !== r.id) { r.id = clean; migrated = true; }
+            });
+            if (migrated) saveRequests();
+            state.cms = { ...DEFAULT_CMS, ...(safeParse(savedCms) || {}) };
+            state.scratchpad = savedNotes || '• مراجعة النموذج المالي لشركة سلة تك قبل يوم الخميس.\n• متابعة طلبات العملاء وتحديد عروض الأسعار بعد الاجتماعات الأولية.\n• إرسال التقرير النهائي لمصنع الرافدين.';
+            const parsed = safeParse(savedCreds);
+            if (parsed) {
+                state.credentials = {
+                    superadmin: parsed.superadmin || { ...DEFAULT_CREDENTIALS.superadmin },
+                    general: parsed.general || { ...DEFAULT_CREDENTIALS.general }
+                };
+            } else {
+                state.credentials = JSON.parse(JSON.stringify(DEFAULT_CREDENTIALS));
+            }
+
+            state.logs = Array.isArray(pLogs) ? pLogs : [
+                { id: 'LOG-1', actor: 'Super Admin', action: 'تهيئة نظام NOXD وتفعيل سجل التدقيق والرقابة.', time: 'اليوم • 08:30 ص' }
+            ];
+
+            state.gallery = Array.isArray(savedGallery) ? savedGallery.filter(g => g && typeof g.src === 'string' && g.src.startsWith('data:image/')) : [];
+            const authObj = safeParse(savedAuth);
+            if (authObj && authObj.authenticated && (authObj.role === 'superadmin' || authObj.role === 'general')) {
+                state.isAdminAuthenticated = true;
+                state.adminRole = authObj.role;
+            }
+
+            if (!savedServices) saveServices();
+            if (!savedRequests) saveRequests();
+            if (!savedCreds) safeSet(STORAGE_KEYS.CREDS, JSON.stringify(state.credentials));
+            if (!savedLogs) saveLogs();
+            if (!savedCms) safeSet(STORAGE_KEYS.CMS, JSON.stringify(state.cms));
+
+            const scratchpadEl = document.getElementById('advisorScratchpad');
+            if (scratchpadEl) scratchpadEl.value = state.scratchpad;
+            const userInput = document.getElementById('newAdminUser');
+            const passInput = document.getElementById('newAdminPass');
+            if (userInput) userInput.value = state.credentials.superadmin.username;
+            if (passInput) { passInput.value = ''; passInput.placeholder = 'اتركه فارغاً للإبقاء على كلمة المرور الحالية'; passInput.required = false; }
+            populateCmsFormInputs();
+        }
+
+        // Hero title: last two words (or text after a manual line break) drop to a second, laser-styled line
+        function renderHeroTitle(el, text) {
+            const raw = String(text || '').trim();
+            let first = raw, second = '';
+            if (raw.includes('\n')) {
+                [first, second] = [raw.split('\n')[0].trim(), raw.split('\n').slice(1).join(' ').trim()];
+            } else {
+                const words = raw.split(/\s+/);
+                if (words.length >= 4) { second = words.slice(-2).join(' '); first = words.slice(0, -2).join(' '); }
+            }
+            el.textContent = '';
+            const line1 = document.createElement('span');
+            line1.className = 'block';
+            line1.textContent = first;
+            el.appendChild(line1);
+            if (second) {
+                const line2 = document.createElement('span');
+                line2.className = 'block mt-2';
+                const glow = document.createElement('span');
+                glow.className = 'laser-text';
+                glow.textContent = second;
+                line2.appendChild(glow);
+                el.appendChild(line2);
+            }
+        }
+
+        // Social icons in footer (data entered by Super Admin in the CMS editor)
+        const SOCIAL_ICONS = {
+            instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>',
+            facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+            x: '<path d="M4 4l11.7 16H20L8.3 4z"/><path d="M4 20l6.8-6.8M13.2 10.8L20 4"/>',
+            whatsapp: '<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>'
+        };
+
+        function socialUrl(raw, domain) {
+            const v = String(raw || '').trim();
+            if (!v) return '';
+            if (/^https?:\/\//i.test(v)) return v;
+            if (/^[\w-]+(\.[\w-]+)+(\/|$)/.test(v)) return 'https://' + v;
+            if (/^[\w.\-@]+$/.test(v)) return `https://${domain}/${v.replace(/^@/, '')}`;
+            return '';
+        }
+
+        function whatsappUrl(raw) {
+            let d = String(raw || '').replace(/\D/g, '');
+            if (!d) return '';
+            if (d.startsWith('00')) d = d.slice(2);
+            else if (/^07\d{9}$/.test(d)) d = '964' + d.slice(1);
+            return `https://wa.me/${d}`;
+        }
+
+        function renderSocialLinks() {
+            const box = document.getElementById('socialLinks');
+            if (!box) return;
+            const items = [
+                { key: 'instagram', label: 'انستغرام', url: socialUrl(state.cms.socialInstagram, 'instagram.com') },
+                { key: 'facebook', label: 'فيسبوك', url: socialUrl(state.cms.socialFacebook, 'facebook.com') },
+                { key: 'x', label: 'X', url: socialUrl(state.cms.socialX, 'x.com') },
+                { key: 'whatsapp', label: 'واتساب', url: whatsappUrl(state.cms.socialWhatsapp) }
+            ];
+            box.innerHTML = items.map(it => {
+                const svg = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SOCIAL_ICONS[it.key]}</svg>`;
+                return it.url
+                    ? `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" title="${it.label}" aria-label="${it.label}" class="social-btn">${svg}</a>`
+                    : `<span title="${it.label} (لم يُضف الرابط بعد)" class="social-btn off">${svg}</span>`;
+            }).join('');
+        }
+
+        function handleSaveSocial(e) {
+            e.preventDefault();
+            if (!requireSuperAdmin('تعديل أيقونات التواصل')) return;
+            const fields = [
+                { key: 'socialInstagram', label: 'انستغرام', valid: v => !!socialUrl(v, 'instagram.com') },
+                { key: 'socialFacebook', label: 'فيسبوك', valid: v => !!socialUrl(v, 'facebook.com') },
+                { key: 'socialX', label: 'X', valid: v => !!socialUrl(v, 'x.com') },
+                { key: 'socialWhatsapp', label: 'واتساب', valid: v => v.replace(/\D/g, '').length >= 8 }
+            ];
+            const next = {};
+            for (const f of fields) {
+                const v = document.getElementById('cms_' + f.key).value.trim();
+                if (v && !f.valid(v)) { showToast(`قيمة ${f.label} غير صالحة، تحقق من الرابط أو الرقم.`, 'warning'); return; }
+                next[f.key] = v;
+            }
+            Object.assign(state.cms, next);
+            safeSet(STORAGE_KEYS.CMS, JSON.stringify(state.cms));
+            renderSocialLinks();
+            addSystemLog('تحديث أيقونات التواصل الاجتماعي في تذييل الموقع.');
+            showToast('تم حفظ أيقونات التواصل وتفعيل الروابط في التذييل', 'success');
+        }
+
+        function goEditSocial() {
+            if (!requireSuperAdmin('تعديل أيقونات التواصل')) return;
+            switchView('admin');
+            setTimeout(() => {
+                document.getElementById('socialEditorSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.getElementById('cms_socialInstagram').focus({ preventScroll: true });
+            }, 450);
+        }
+
+        function applyCmsContentToUI() {
+            renderSocialLinks();
+            document.querySelectorAll('[data-cms]').forEach(el => {
+                const key = el.getAttribute('data-cms');
+                if (state.cms[key] !== undefined) {
+                    if (key === 'heroTitle') renderHeroTitle(el, state.cms[key]);
+                    else el.textContent = state.cms[key];
+                }
+            });
+        }
+
+        function populateCmsFormInputs() {
+            Object.keys(DEFAULT_CMS).forEach(key => {
+                const input = document.getElementById('cms_' + key);
+                if (input) input.value = state.cms[key] || '';
+            });
+        }
+
+        function handleSaveCmsContent(e) {
+            e.preventDefault();
+            if (!requireSuperAdmin('تعديل نصوص الموقع')) return;
+            Object.keys(DEFAULT_CMS).forEach(key => {
+                const input = document.getElementById('cms_' + key);
+                if (input) state.cms[key] = input.value.trim();
+            });
+            safeSet(STORAGE_KEYS.CMS, JSON.stringify(state.cms));
+            applyCmsContentToUI();
+            addSystemLog('تحديث النصوص والمحتوى العام للموقع عبر محرر CMS.');
+            showToast('تم حفظ ونشر جميع التعديلات النصية في الموقع بنجاح', 'success');
+        }
+
+        function resetCmsContent() {
+            if (!requireSuperAdmin('استعادة النصوص الافتراضية')) return;
+            state.cms = { ...DEFAULT_CMS };
+            safeSet(STORAGE_KEYS.CMS, JSON.stringify(state.cms));
+            populateCmsFormInputs();
+            applyCmsContentToUI();
+            addSystemLog('استعادة النصوص الافتراضية للموقع.');
+            showToast('تمت استعادة النصوص الافتراضية بنجاح', 'info');
+        }
+
+        function isSuperAdmin() {
+            return state.isAdminAuthenticated && state.adminRole === 'superadmin';
+        }
+
+        function isAdmin() {
+            return state.isAdminAuthenticated;
+        }
+
+        function requireAdmin() {
+            if (isAdmin()) return true;
+            showToast('يجب تسجيل الدخول للوحة الإدارة أولاً.', 'warning');
+            return false;
+        }
+
+        function requireSuperAdmin(actionLabel = 'تنفيذ هذا الإجراء') {
+            if (!isSuperAdmin()) {
+                showToast(`عذراً، ${actionLabel} من صلاحيات Super Admin فقط.`, 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        function addSystemLog(actionText) {
+            const timeStr = nowTime();
+            const actorLabel = state.adminRole === 'superadmin' ? 'Super Admin' : (state.adminRole === 'general' ? 'General' : 'النظام / عميل');
+            state.logs.unshift({
+                id: 'LOG-' + Date.now(),
+                actor: actorLabel,
+                action: actionText,
+                time: timeStr
+            });
+            if (state.logs.length > 60) state.logs.length = 60;
+            saveLogs();
+            renderSystemAuditLog();
+        }
+
+        function saveLogs() {
+            safeSet(STORAGE_KEYS.LOGS, JSON.stringify(state.logs));
+        }
+
+        async function clearSystemLogs() {
+            if (!requireSuperAdmin('مسح سجل النظام')) return;
+            if (!(await askConfirm('هل تريد مسح سجل النظام بالكامل؟'))) return;
+            state.logs = [{
+                id: 'LOG-' + Date.now(),
+                actor: 'Super Admin',
+                action: 'تم مسح السجلات السابقة وإعادة تهيئة سجل النظام.',
+                time: nowTime()
+            }];
+            saveLogs();
+            renderSystemAuditLog();
+            showToast('تم مسح سجل النظام بنجاح', 'info');
+        }
+
+        // Interactive NOXD Logo Click Handler
+        function handleLogoClick() {
+            if (state.isAdminAuthenticated) {
+                if (state.currentView === 'admin') {
+                    switchView('client');
+                } else {
+                    switchView('admin');
+                }
+            } else {
+                openLoginModal();
+            }
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginErrorMsg').classList.add('hidden');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshIcons();
+            setTimeout(() => document.getElementById('loginUsername').focus(), 100);
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+
+            const isSuperMatch = user === state.credentials.superadmin.username && pass === state.credentials.superadmin.password;
+            const isGenMatch = user === state.credentials.general.username && pass === state.credentials.general.password;
+
+            if (isSuperMatch || isGenMatch) {
+                const matchedRole = isSuperMatch ? 'superadmin' : 'general';
+                state.isAdminAuthenticated = true;
+                state.adminRole = matchedRole;
+                renderAll();
+                sessionStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify({ authenticated: true, role: matchedRole }));
+                closeModal('adminLoginModal');
+                switchView('admin');
+                addSystemLog(`تسجيل دخول ناجح إلى لوحة الإدارة بحساب ${matchedRole === 'superadmin' ? 'Super Admin' : 'General'}.`);
+                showToast(
+                    matchedRole === 'superadmin'
+                        ? 'مرحباً بك في لوحة NOXD بصلاحية Super Admin (تعديل كامل وسجل النظام)'
+                        : 'مرحباً بك في لوحة NOXD بحساب General (صلاحية عرض ومتابعة)',
+                    'success'
+                );
+            } else {
+                document.getElementById('loginErrorMsg').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            if (state.isAdminAuthenticated) {
+                addSystemLog(`تسجيل الخروج من لوحة الإدارة (${state.adminRole === 'superadmin' ? 'Super Admin' : 'General'}).`);
+            }
+            state.isAdminAuthenticated = false;
+            state.adminRole = null;
+            sessionStorage.removeItem(STORAGE_KEYS.AUTH);
+            renderAll();
+            switchView('client');
+            showToast('تم تسجيل الخروج من لوحة الإدارة بنجاح', 'info');
+        }
+
+        function handleUpdateCredentials(e) {
+            e.preventDefault();
+            if (!requireSuperAdmin('تحديث بيانات الدخول')) return;
+            const newUser = document.getElementById('newAdminUser').value.trim();
+            const newPass = document.getElementById('newAdminPass').value.trim();
+            if (!newUser) return;
+
+            state.credentials.superadmin = { username: newUser, password: newPass || state.credentials.superadmin.password };
+            document.getElementById('newAdminPass').value = '';
+            safeSet(STORAGE_KEYS.CREDS, JSON.stringify(state.credentials));
+            addSystemLog(`تحديث بيانات دخول حساب Super Admin (${newUser}).`);
+            showToast('تم تحديث اسم المستخدم وكلمة المرور لحساب Super Admin بنجاح', 'success');
+        }
+
+        function saveServices() {
+            safeSet(STORAGE_KEYS.SERVICES, JSON.stringify(state.services));
+        }
+
+        function saveRequests() {
+            safeSet(STORAGE_KEYS.REQUESTS, JSON.stringify(state.requests));
+        }
+
+        function saveScratchpad() {
+            const val = document.getElementById('advisorScratchpad').value;
+            state.scratchpad = val;
+            safeSet(STORAGE_KEYS.NOTES, val);
+            const indicator = document.getElementById('notesSavedIndicator');
+            indicator.classList.remove('opacity-0');
+            clearTimeout(window.noteTimer);
+            window.noteTimer = setTimeout(() => indicator.classList.add('opacity-0'), 1800);
+        }
+
+        async function resetDemoData() {
+            if (!requireSuperAdmin('استعادة البيانات التجريبية')) return;
+            if (!(await askConfirm('سيتم استبدال الخدمات والطلبات والملاحظات بالبيانات الافتراضية. هل تريد المتابعة؟'))) return;
+            localStorage.removeItem(STORAGE_KEYS.SERVICES);
+            localStorage.removeItem(STORAGE_KEYS.REQUESTS);
+            localStorage.removeItem(STORAGE_KEYS.NOTES);
+            loadStateFromStorage();
+            addSystemLog('استعادة الخدمات والطلبات والملاحظات التجريبية الافتراضية.');
+            renderAll();
+            showToast('تمت استعادة البيانات التجريبية الافتراضية بنجاح', 'info');
+        }
+
+        // Dual View Switcher
+        function switchView(viewName) {
+            if (viewName === 'admin' && !state.isAdminAuthenticated) {
+                openLoginModal();
+                return;
+            }
+
+            state.currentView = viewName;
+            const clientView = document.getElementById('clientView');
+            const adminView = document.getElementById('adminView');
+            const btnBackClientNav = document.getElementById('btnBackToClientNav');
+
+            if (viewName === 'client') {
+                clientView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                btnBackClientNav.classList.add('hidden');
+                btnBackClientNav.classList.remove('flex');
+            } else {
+                clientView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                btnBackClientNav.classList.remove('hidden');
+                btnBackClientNav.classList.add('flex');
+                applyRolePermissionsUI();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            refreshIcons();
+        }
+
+        // Apply Role Permissions (Super Admin vs General)
+        function applyRolePermissionsUI() {
+            const superUser = isSuperAdmin();
+            const roleBadge = document.getElementById('adminRoleBadge');
+            const roleDesc = document.getElementById('adminRoleDesc');
+            const auditSection = document.getElementById('systemAuditLogSection');
+            const securitySection = document.getElementById('adminSecuritySection');
+            const cmsSection = document.getElementById('cmsEditorSection');
+            const socialSection = document.getElementById('socialEditorSection');
+            const socialEditBtn = document.getElementById('socialEditBtn');
+            const btnAddTop = document.getElementById('btnAdminAddService');
+            const btnAddCard = document.getElementById('btnAdminAddServiceCard');
+            const scratchpad = document.getElementById('advisorScratchpad');
+
+            if (socialEditBtn) { socialEditBtn.classList.toggle('hidden', !superUser); socialEditBtn.classList.toggle('flex', superUser); }
+            if (superUser) {
+                roleBadge.textContent = 'صلاحية: Super Admin (تحكم كامل + سجل النظام)';
+                roleBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                roleDesc.textContent = 'صلاحية كاملة للكتابة والتعديل والحذف وتعديل نصوص النظام والاطلاع على سجل التدقيق.';
+                auditSection.classList.remove('hidden');
+                securitySection.classList.remove('hidden');
+                if (cmsSection) cmsSection.classList.remove('hidden');
+                if (socialSection) socialSection.classList.remove('hidden');
+                if (btnAddTop) btnAddTop.classList.remove('hidden');
+                if (btnAddCard) btnAddCard.classList.remove('hidden');
+                if (scratchpad) scratchpad.readOnly = false;
+            } else {
+                roleBadge.textContent = 'صلاحية: General (إدارة الطلبات والصور + عرض)';
+                roleBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                roleDesc.textContent = 'صلاحية كاملة في إدارة طلبات الاستشارة ومعرض الصور، وعرض المؤشرات والجلسات والخدمات (تعديل الخدمات ونصوص الموقع وسجل النظام مخصصة لـ Super Admin).';
+                auditSection.classList.add('hidden');
+                securitySection.classList.add('hidden');
+                if (cmsSection) cmsSection.classList.add('hidden');
+                if (socialSection) socialSection.classList.add('hidden');
+                if (btnAddTop) btnAddTop.classList.add('hidden');
+                if (btnAddCard) btnAddCard.classList.add('hidden');
+                if (scratchpad) scratchpad.readOnly = false;
+            }
+        }
+
+        // Master Render Function
+        function renderAll() {
+            applyCmsContentToUI();
+            renderClientServices();
+            populateBookingServiceDropdown();
+            renderAdminKPIs();
+            renderRequestsTable();
+            renderUpcomingSessions();
+            renderMessagesInbox();
+            renderAdminServices();
+            renderSystemAuditLog();
+            applyRolePermissionsUI();
+            refreshIcons();
+        }
+
+        // Render System Audit Log (Super Admin Only)
+        function renderSystemAuditLog() {
+            const container = document.getElementById('systemAuditLogList');
+            if (!container) return;
+            if (!isSuperAdmin()) {
+                container.innerHTML = '';
+                return;
+            }
+
+            if (!state.logs || state.logs.length === 0) {
+                container.innerHTML = `<div class="text-xs text-gray-500 text-center py-4">لا توجد سجلات حالياً.</div>`;
+                return;
+            }
+
+            container.innerHTML = state.logs.map(log => `
+                <div class="bg-obsidian/80 border border-white/10 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2 py-0.5 rounded-md font-extrabold ${log.actor === 'Super Admin' ? 'bg-amber-500/15 text-amber-400' : 'bg-emerald-500/15 text-emerald-400'}">${esc(log.actor)}</span>
+                        <span class="text-gray-200 font-medium">${esc(log.action)}</span>
+                    </div>
+                    <span class="text-[11px] text-gray-500 shrink-0">${esc(log.time)}</span>
+                </div>
+            `).join('');
+        }
+
+        // Render Services on Client Landing Page
+        // Render Services on Client Landing Page (Prices Removed - Determined After Agreement)
+        function renderClientServices() {
+            const container = document.getElementById('clientServicesGrid');
+            if (!state.services.length) {
+                container.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-gray-400">لا توجد خدمات متاحة حالياً.</div>`;
+                return;
+            }
+            container.innerHTML = state.services.map(srv => `
+                <div class="glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between ${!srv.available ? 'opacity-70' : ''}">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+                                <i data-lucide="${esc(srv.icon || 'briefcase')}" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full ${srv.available ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}">
+                                ${srv.available ? 'متاح للحجز' : 'مكتمل حالياً'}
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white mb-2">${esc(srv.title)}</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">${esc(srv.desc)}</p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] text-gray-400 block">التكلفة والرسوم</span>
+                            <span class="text-xs font-extrabold text-amber-400">تُحدد بعد التقييم والاتفاق</span>
+                        </div>
+                        <button 
+                            onclick="openBookingModal('${esc(srv.id)}')" 
+                            ${!srv.available ? 'disabled' : ''}
+                            class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${srv.available ? 'bg-white/10 hover:bg-emerald-500 hover:text-obsidian text-white' : 'bg-white/5 text-gray-500 cursor-not-allowed'}">
+                            <span>${srv.available ? 'اطلب الخدمة' : 'غير متاح'}</span>
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Populate Dropdown inside Booking Modal (No Prices Shown)
+        function populateBookingServiceDropdown() {
+            const select = document.getElementById('bookService');
+            const availableServices = state.services.filter(s => s.available);
+            
+            let optionsHtml = availableServices.map(s => 
+                `<option value="${s.title}" data-price="${s.price || 0}">${s.title}</option>`
+            ).join('');
+
+            optionsHtml += `
+                <option value="استشارة مالية مخصصة" data-price="0">استشارة مالية مخصصة (تُحدد بعد التواصل)</option>
+            `;
+            select.innerHTML = optionsHtml;
+        }
+
+        // Booking Modal Controls
+        function setDefaultBookingDate() {
+            const dateEl = document.getElementById('bookDate');
+            if (!dateEl) return;
+            const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            dateEl.min = fmt(today);
+            dateEl.value = fmt(tomorrow);
+        }
+
+        function openBookingModal(preselectedService = null) {
+            populateBookingServiceDropdown();
+            state.pendingBookingImages = [];
+            const previewEl = document.getElementById('bookImagesPreview');
+            if (previewEl) previewEl.innerHTML = '';
+            const fileInput = document.getElementById('bookImagesInput');
+            if (fileInput) fileInput.value = '';
+
+            if (preselectedService) {
+                const srv = state.services.find(s => s.id === preselectedService);
+                const title = srv ? srv.title : preselectedService;
+                const select = document.getElementById('bookService');
+                const idx = Array.from(select.options).findIndex(o => o.value === title);
+                if (idx >= 0) select.selectedIndex = idx;
+            }
+            const modal = document.getElementById('bookingModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshIcons();
+        }
+
+        // Optional Image Upload & Compression Preview for Booking Modal
+        function handleBookingImagesPreview(event) {
+            const files = Array.from(event.target.files || []).slice(0, 4);
+            state.pendingBookingImages = [];
+            const previewEl = document.getElementById('bookImagesPreview');
+            previewEl.innerHTML = '';
+
+            files.forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 640;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                        state.pendingBookingImages.push(compressedDataUrl);
+
+                        const thumb = document.createElement('div');
+                        thumb.className = 'relative rounded-xl overflow-hidden border border-white/15 aspect-square bg-obsidian';
+                        thumb.innerHTML = `<img src="${compressedDataUrl}" alt="مرفق" class="w-full h-full object-cover">`;
+                        previewEl.appendChild(thumb);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Handle New Consultation Submission from Client View
+        function handleBookingSubmit(e) {
+            e.preventDefault();
+            const selectEl = document.getElementById('bookService');
+            const selectedOption = selectEl.options[selectEl.selectedIndex];
+            const estimatedPrice = Number(selectedOption.getAttribute('data-price')) || 0;
+            const clientName = document.getElementById('bookName').value.trim();
+
+            const newRequest = {
+                id: generateRequestId(),
+                clientName,
+                company: document.getElementById('bookCompany').value.trim(),
+                phone: document.getElementById('bookPhone').value.trim(),
+                serviceTitle: selectEl.value,
+                price: estimatedPrice,
+                date: document.getElementById('bookDate').value,
+                time: document.getElementById('bookTime').value,
+                status: 'pending',
+                clientNotes: document.getElementById('bookNotes').value.trim() || 'لا توجد ملاحظات إضافية.',
+                advisorNotes: '',
+                images: [...state.pendingBookingImages],
+                messages: [
+                    {
+                        sender: 'advisor',
+                        text: `مرحباً ${clientName}، تم استلام طلبك بنجاح. سيقوم مستشار NOXD بمراجعة تفاصيلك والتواصل معك هنا لتحديد الموعد والاتفاق على التفاصيل.`,
+                        time: nowTime()
+                    }
+                ]
+            };
+
+            state.requests.unshift(newRequest);
+            saveRequests();
+            addSystemLog(`استلام طلب استشارة جديد (${newRequest.id}) من العميل ${newRequest.clientName}${newRequest.images.length ? ` مع ${newRequest.images.length} صور مرفقة` : ''}.`);
+            renderAll();
+            closeModal('bookingModal');
+            document.getElementById('bookingForm').reset();
+            state.pendingBookingImages = [];
+            setDefaultBookingDate();
+
+            rememberClientRequestId(newRequest.id);
+            showRequestSuccess(newRequest.id);
+        }
+
+        // Open Request Detail, Images & Advisor Chat Modal
+        function openRequestDetailModal(id) {
+            const req = state.requests.find(r => r.id === id);
+            if (!req) return;
+            state.selectedRequestId = id;
+            if (req.unread) { req.unread = 0; saveRequests(); renderMessagesInbox(); }
+
+            document.getElementById('detailReqId').textContent = `رقم المرجع: ${req.id}`;
+            document.getElementById('detailClientName').textContent = req.clientName;
+            document.getElementById('detailCompany').textContent = req.company;
+            document.getElementById('detailPhone').textContent = req.phone;
+            document.getElementById('detailDateTime').textContent = `${req.date} • ${req.time}`;
+            document.getElementById('detailService').textContent = req.serviceTitle;
+            document.getElementById('detailClientNotes').textContent = req.clientNotes;
+
+            // Render Attached Images
+            const imgWrapper = document.getElementById('detailImagesWrapper');
+            const imgGrid = document.getElementById('detailImagesGrid');
+            if (req.images && req.images.length > 0) {
+                imgWrapper.classList.remove('hidden');
+                imgGrid.innerHTML = req.images.map((src, idx) => `
+                    <a href="${src}" target="_blank" title="عرض الصورة بالحجم الكامل" class="block rounded-xl overflow-hidden border border-white/15 aspect-square bg-obsidian hover:border-emerald-400 transition-all">
+                        <img src="${src}" alt="مرفق ${idx + 1}" class="w-full h-full object-cover">
+                    </a>
+                `).join('');
+            } else {
+                imgWrapper.classList.add('hidden');
+                imgGrid.innerHTML = '';
+            }
+
+            // Render Chat Thread
+            renderAdminChatMessages(req);
+            const replyBox = document.getElementById('adminChatReplyBox');
+            if (replyBox) {
+                replyBox.classList.toggle('hidden', !isAdmin());
+            }
+
+            const notesInput = document.getElementById('detailAdvisorNotes');
+            notesInput.value = req.advisorNotes || '';
+            notesInput.readOnly = !isAdmin();
+
+            const modal = document.getElementById('requestDetailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshIcons();
+        }
+
+        function renderAdminChatMessages(req) {
+            const list = document.getElementById('adminChatMessagesList');
+            const msgs = req.messages || [];
+            if (msgs.length === 0) {
+                list.innerHTML = `<div class="text-xs text-gray-500 text-center py-2">لا توجد رسائل متبادلة بعد.</div>`;
+                return;
+            }
+            list.innerHTML = msgs.map(m => `
+                <div class="p-2.5 rounded-xl text-xs ${m.sender === 'advisor' ? 'bg-emerald-500/15 border border-emerald-500/25 text-emerald-100 mr-4' : 'bg-white/5 border border-white/10 text-gray-200 ml-4'}">
+                    <div class="flex items-center justify-between text-[10px] mb-1 opacity-75">
+                        <span class="font-bold">${m.sender === 'advisor' ? 'مستشار NOXD' : req.clientName}</span>
+                        <span>${esc(m.time)}</span>
+                    </div>
+                    <p class="leading-relaxed">${esc(m.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function sendAdminReplyToClient() {
+            if (!requireAdmin()) return;
+            const req = state.requests.find(r => r.id === state.selectedRequestId);
+            const input = document.getElementById('adminChatReplyInput');
+            const text = input.value.trim();
+            if (!req || !text) return;
+
+            if (!req.messages) req.messages = [];
+            req.messages.push({
+                sender: 'advisor',
+                text,
+                time: nowTime()
+            });
+            req.unread = 0;
+            saveRequests();
+            input.value = '';
+            renderAdminChatMessages(req);
+            renderRequestsTable();
+            addSystemLog(`إرسال رسالة مباشرة للعميل (${req.clientName}) في الطلب ${req.id}.`);
+            showToast('تم إرسال الرد للعميل بنجاح', 'success');
+        }
+
+        // Client In-Site Chat & Request Tracking Modal Functions
+        function openClientChatModal(prefillId = '') {
+            const modal = document.getElementById('clientChatModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const input = document.getElementById('clientTrackIdInput');
+            renderClientRecentIds();
+            if (prefillId) {
+                input.value = prefillId;
+                lookupClientRequestForChat();
+            } else if (state.requests.length > 0 && !input.value) {
+                input.placeholder = `مثال: ${state.requests[0].id}`;
+            }
+            refreshIcons();
+        }
+
+        function lookupClientRequestForChat() {
+            const queryId = document.getElementById('clientTrackIdInput').value.trim().toUpperCase().replace(/^REQ-?/, '');
+            const req = state.requests.find(r => String(r.id) === queryId);
+            const activeBox = document.getElementById('clientChatActiveBox');
+
+            if (!req) {
+                activeBox.classList.add('hidden');
+                showToast('لم يتم العثور على طلب بهذا الرقم، يرجى التحقق من رقم المرجع.', 'warning');
+                return;
+            }
+
+            state.activeClientChatReqId = req.id;
+            activeBox.classList.remove('hidden');
+            document.getElementById('clientChatReqTitle').textContent = `${req.serviceTitle} (${req.id})`;
+            document.getElementById('clientChatReqMeta').textContent = `${req.clientName} • ${req.date} (${req.time})`;
+            document.getElementById('clientChatStatusBadge').innerHTML = getStatusBadgeHtml(req.status);
+            renderClientChatFeed(req);
+        }
+
+        function renderClientChatFeed(req) {
+            const feed = document.getElementById('clientChatMessagesFeed');
+            const msgs = req.messages || [];
+            if (msgs.length === 0) {
+                feed.innerHTML = `<div class="text-xs text-gray-500 text-center py-4">ابدأ المحادثة مع مستشار NOXD حول تفاصيل الخدمة والاتفاق.</div>`;
+                return;
+            }
+            feed.innerHTML = msgs.map(m => `
+                <div class="p-3 rounded-xl text-xs ${m.sender === 'client' ? 'bg-amber-500/15 border border-amber-500/25 text-amber-100 mr-5' : 'bg-emerald-500/15 border border-emerald-500/25 text-emerald-100 ml-5'}">
+                    <div class="flex items-center justify-between text-[10px] mb-1 opacity-75">
+                        <span class="font-bold">${m.sender === 'client' ? 'أنت' : 'مستشار NOXD'}</span>
+                        <span>${esc(m.time)}</span>
+                    </div>
+                    <p class="leading-relaxed">${esc(m.text)}</p>
+                </div>
+            `).join('');
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function handleClientSendMessage(e) {
+            e.preventDefault();
+            const req = state.requests.find(r => r.id === state.activeClientChatReqId);
+            const input = document.getElementById('clientNewMessageInput');
+            const text = input.value.trim();
+            if (!req || !text) return;
+
+            if (!req.messages) req.messages = [];
+            req.messages.push({
+                sender: 'client',
+                text,
+                time: nowTime()
+            });
+            req.unread = (req.unread || 0) + 1;
+            saveRequests();
+            renderMessagesInbox();
+            input.value = '';
+            renderClientChatFeed(req);
+            renderRequestsTable();
+            addSystemLog(`رسالة جديدة من العميل ${req.clientName} في الطلب ${req.id}.`);
+            showToast('تم إرسال رسالتك إلى مستشار NOXD', 'success');
+        }
+
+        // Render Admin KPIs dynamically
+        function renderAdminKPIs() {
+            const total = state.requests.length;
+            const pending = state.requests.filter(r => r.status === 'pending').length;
+            const confirmed = state.requests.filter(r => r.status === 'confirmed').length;
+            const completed = state.requests.filter(r => r.status === 'completed').length;
+
+            // Expected revenue from confirmed + completed
+            const revenue = state.requests
+                .filter(r => r.status === 'confirmed' || r.status === 'completed')
+                .reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+
+            // Unique active clients (excluding cancelled)
+            const activeClientsSet = new Set(
+                state.requests
+                    .filter(r => r.status !== 'cancelled')
+                    .map(r => r.company || r.clientName)
+            );
+
+            document.getElementById('kpiTotalRequests').textContent = total;
+            document.getElementById('kpiPendingSub').textContent = `${pending} قيد الانتظار`;
+            document.getElementById('kpiConfirmedRequests').textContent = confirmed;
+            document.getElementById('kpiCompletedSub').textContent = `${completed} مكتملة`;
+            document.getElementById('kpiExpectedRevenue').textContent = `$${revenue.toLocaleString()}`;
+            document.getElementById('kpiActiveClients').textContent = activeClientsSet.size;
+        }
+
+        // Filter Requests Table
+        function setFilterStatus(status) {
+            state.filterStatus = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.getAttribute('data-filter') === status) {
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-obsidian transition-all';
+                } else {
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition-all';
+                }
+            });
+            renderRequestsTable();
+            refreshIcons();
+        }
+
+        // Status Badge Helper
+        function getStatusBadgeHtml(status) {
+            const map = {
+                pending: { label: 'قيد الانتظار', classes: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+                confirmed: { label: 'مؤكد', classes: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
+                completed: { label: 'مكتمل', classes: 'bg-blue-500/15 text-blue-400 border-blue-500/30' },
+                cancelled: { label: 'ملغي', classes: 'bg-red-500/15 text-red-400 border-red-500/30' }
+            };
+            const item = map[status] || map.pending;
+            return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${item.classes}">${item.label}</span>`;
+        }
+
+        // Render Consultation Requests Table
+        function renderRequestsTable() {
+            const tbody = document.getElementById('requestsTableBody');
+            const searchInput = document.getElementById('requestSearchInput');
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+            let filtered = state.filterStatus === 'all' 
+                ? state.requests 
+                : state.requests.filter(r => r.status === state.filterStatus);
+
+            if (query) {
+                filtered = filtered.filter(r => 
+                    (r.clientName || '').toLowerCase().includes(query) ||
+                    (r.company || '').toLowerCase().includes(query) ||
+                    (r.serviceTitle || '').toLowerCase().includes(query) ||
+                    r.id.toLowerCase().includes(query)
+                );
+            }
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 text-center text-gray-400 text-sm">
+                            لا توجد طلبات استشارة مطابقة لخيارات البحث أو التصنيف حالياً.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(req => {
+                const imgCount = (req.images && req.images.length) || 0;
+                const msgCount = (req.messages && req.messages.length) || 0;
+                return `
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                    <td class="py-4 px-3">
+                        <div class="font-bold text-white">${esc(req.clientName)}</div>
+                        <div class="text-xs text-gray-400">${esc(req.company)}</div>
+                    </td>
+                    <td class="py-4 px-3">
+                        <div class="text-xs sm:text-sm text-gray-200 font-medium max-w-[200px] truncate" title="${esc(req.serviceTitle)}">${esc(req.serviceTitle)}</div>
+                        <span class="text-[11px] text-amber-400 font-mono">${esc(req.id)}</span>
+                    </td>
+                    <td class="py-4 px-3 whitespace-nowrap">
+                        <div class="text-xs text-gray-200 font-semibold">${esc(req.date)}</div>
+                        <div class="text-[11px] text-amber-400">${esc(req.time)}</div>
+                    </td>
+                    <td class="py-4 px-3 whitespace-nowrap">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="px-2 py-0.5 rounded-md bg-white/5 text-gray-300" title="الصور المرفقة">🖼️ ${imgCount}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400" title="الرسائل">💬 ${msgCount}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-3 whitespace-nowrap">
+                        ${getStatusBadgeHtml(req.status)}
+                    </td>
+                    <td class="py-4 px-3">
+                        <div class="flex items-center justify-center gap-1.5">
+                            ${isAdmin() && req.status === 'pending' ? `
+                                <button onclick="changeRequestStatus('${esc(req.id)}', 'confirmed')" title="تأكيد الموعد" class="p-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-obsidian transition-all">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                            ${isAdmin() && req.status === 'confirmed' ? `
+                                <button onclick="changeRequestStatus('${esc(req.id)}', 'completed')" title="تحديد كمكتمل" class="p-2 rounded-lg bg-blue-500/15 hover:bg-blue-500 text-blue-400 hover:text-white transition-all">
+                                    <i data-lucide="check-check" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                            <button onclick="openRequestDetailModal('${esc(req.id)}')" title="التفاصيل، الصور والمراسلة" class="p-2 rounded-lg bg-white/5 hover:bg-amber-500/20 text-gray-300 hover:text-amber-400 transition-all">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                            ${isAdmin() && req.status !== 'cancelled' && req.status !== 'completed' ? `
+                                <button onclick="changeRequestStatus('${esc(req.id)}', 'cancelled')" title="إلغاء الطلب" class="p-2 rounded-lg bg-white/5 hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition-all">
+                                    <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                            ${isAdmin() ? `
+                                <button onclick="deleteRequest('${esc(req.id)}')" title="حذف نهائي" class="p-2 rounded-lg bg-white/5 hover:bg-red-500 text-gray-500 hover:text-white transition-all">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `}).join('');
+            refreshIcons();
+        }
+
+        // Change Request Status
+        function changeRequestStatus(id, newStatus) {
+            if (!requireAdmin()) return;
+            const req = state.requests.find(r => r.id === id);
+            if (!req) return;
+            req.status = newStatus;
+            saveRequests();
+
+            const statusLabels = {
+                confirmed: 'تم تأكيد الجلسة وإضافتها للجدول',
+                completed: 'تم تحديث حالة الاستشارة إلى مكتملة',
+                cancelled: 'تم إلغاء طلب الاستشارة'
+            };
+            addSystemLog(`تغيير حالة الطلب ${req.id} (${req.clientName}) إلى (${statusLabels[newStatus] || newStatus}).`);
+            renderAll();
+            showToast(statusLabels[newStatus] || 'تم تحديث الحالة', newStatus === 'cancelled' ? 'warning' : 'success');
+        }
+
+        // Delete Request
+        async function deleteRequest(id) {
+            if (!requireAdmin()) return;
+            if (!(await askConfirm('هل أنت متأكد من حذف هذا الطلب نهائياً؟'))) return;
+            const target = state.requests.find(r => r.id === id);
+            state.requests = state.requests.filter(r => r.id !== id);
+            saveRequests();
+            addSystemLog(`حذف طلب الاستشارة ${id}${target ? ' (' + target.clientName + ')' : ''} من النظام.`);
+            renderAll();
+            showToast('تم حذف الطلب من السجل', 'info');
+        }
+
+        function saveAdvisorRequestNote() {
+            if (!requireAdmin()) return;
+            const req = state.requests.find(r => r.id === state.selectedRequestId);
+            if (!req) return;
+            req.advisorNotes = document.getElementById('detailAdvisorNotes').value.trim();
+            saveRequests();
+            addSystemLog(`تحديث ملاحظات المستشار الخاصة بالطلب ${req.id}.`);
+            closeModal('requestDetailModal');
+            showToast('تم حفظ ملاحظات المستشار بنجاح', 'success');
+        }
+
+        // New client messages inbox (unread) with inline reply
+        function renderMessagesInbox() {
+            const list = document.getElementById('messagesInboxList');
+            const badge = document.getElementById('inboxBadge');
+            if (!list) return;
+            const unread = state.requests.filter(r => (r.unread || 0) > 0);
+            const total = unread.reduce((sum, r) => sum + r.unread, 0);
+            badge.textContent = total;
+            badge.classList.toggle('hidden', total === 0);
+            if (!unread.length) {
+                list.innerHTML = `<div class="text-center py-6 text-xs text-gray-500 bg-obsidian/50 rounded-2xl border border-white/5">لا توجد رسائل جديدة من العملاء.</div>`;
+                return;
+            }
+            list.innerHTML = unread.map(r => {
+                const last = [...(r.messages || [])].reverse().find(m => m.sender === 'client');
+                return `
+                <div class="bg-obsidian/80 p-3.5 rounded-2xl border border-amber-500/25 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-white truncate">${esc(r.clientName)}</div>
+                            <div class="text-[11px] text-gray-400 font-mono truncate">#${esc(r.id)} • ${esc(r.serviceTitle)}</div>
+                        </div>
+                        <span class="shrink-0 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[11px] font-extrabold">${r.unread} جديدة</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl text-xs bg-white/5 border border-white/10 text-gray-200 leading-relaxed">
+                        <div class="text-[10px] text-gray-400 mb-1">${esc(last ? last.time : '')}</div>
+                        ${esc(last ? last.text : '')}
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="inboxReply-${esc(r.id)}" placeholder="اكتب ردك هنا..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendInboxReply('${esc(r.id)}')}" class="flex-1 min-w-0 bg-obsidian border border-white/10 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+                        <button onclick="sendInboxReply('${esc(r.id)}')" title="إرسال الرد" class="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian transition-all"><i data-lucide="send" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px]">
+                        <button onclick="openRequestDetailModal('${esc(r.id)}')" class="text-gray-300 hover:text-amber-400 font-bold transition-colors">فتح التفاصيل</button>
+                        <button onclick="markRequestRead('${esc(r.id)}')" class="text-gray-400 hover:text-emerald-400 font-bold transition-colors">تحديد كمقروءة</button>
+                    </div>
+                </div>`;
+            }).join('');
+            refreshIcons();
+        }
+
+        function sendInboxReply(id) {
+            if (!requireAdmin()) return;
+            const req = state.requests.find(r => r.id === id);
+            const input = document.getElementById('inboxReply-' + id);
+            const text = input ? input.value.trim() : '';
+            if (!req || !text) return;
+            if (!req.messages) req.messages = [];
+            req.messages.push({ sender: 'advisor', text, time: nowTime() });
+            req.unread = 0;
+            saveRequests();
+            addSystemLog(`رد على رسالة العميل (${req.clientName}) في الطلب ${req.id}.`);
+            renderMessagesInbox();
+            renderRequestsTable();
+            showToast('تم إرسال الرد للعميل بنجاح', 'success');
+        }
+
+        function markRequestRead(id) {
+            if (!requireAdmin()) return;
+            const req = state.requests.find(r => r.id === id);
+            if (!req) return;
+            req.unread = 0;
+            saveRequests();
+            renderMessagesInbox();
+        }
+
+        // Render Upcoming Sessions Timeline in Admin Right Column
+        function renderUpcomingSessions() {
+            const container = document.getElementById('upcomingSessionsList');
+            const confirmedSessions = state.requests
+                .filter(r => r.status === 'confirmed')
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            if (confirmedSessions.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 text-xs text-gray-500 bg-obsidian/50 rounded-2xl border border-white/5">
+                        لا توجد جلسات مؤكدة في الجدول حالياً.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = confirmedSessions.map(sess => `
+                <div class="bg-obsidian/80 p-3.5 rounded-2xl border border-white/10 hover:border-emerald-500/30 transition-all flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span class="text-sm font-bold text-white">${esc(sess.clientName)}</span>
+                        </div>
+                        <p class="text-xs text-gray-400">${esc(sess.company)}</p>
+                        <p class="text-[11px] text-emerald-400 font-medium pt-0.5">${esc(sess.serviceTitle)}</p>
+                    </div>
+                    <div class="text-left shrink-0 bg-charcoal px-2.5 py-1.5 rounded-xl border border-white/5">
+                        <span class="block text-[11px] font-bold text-amber-400">${esc(sess.time)}</span>
+                        <span class="block text-[10px] text-gray-400 mt-0.5">${esc(sess.date)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Admin Service Cards (Prices Hidden from Client Portal)
+        function renderAdminServices() {
+            const container = document.getElementById('adminServicesGrid');
+            if (!state.services.length) {
+                container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-gray-500 bg-obsidian/50 rounded-2xl border border-white/5">لا توجد خدمات حالياً. أضف خدمة جديدة من الزر أعلاه.</div>`;
+                return;
+            }
+            container.innerHTML = state.services.map(srv => `
+                <div class="bg-obsidian/85 rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <h4 class="font-bold text-white text-base leading-snug">${esc(srv.title)}</h4>
+                            <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400">
+                                بعد الاتفاق
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-400 leading-relaxed mb-4">${esc(srv.desc)}</p>
+                    </div>
+
+                    <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold px-3 py-1.5 rounded-lg border ${srv.available ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-red-500/10 text-red-400 border-red-500/30'}">
+                            ${srv.available ? '● متاحة بالواجهة' : '○ متوقفة مؤقتاً'}
+                        </span>
+
+                        ${isSuperAdmin() ? `
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="toggleServiceAvailability('${esc(srv.id)}')" title="تبديل حالة التوفر" class="p-2 rounded-lg bg-white/5 hover:bg-emerald-500/20 text-gray-300 hover:text-emerald-400 transition-colors">
+                                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="openEditServiceModal('${esc(srv.id)}')" title="تعديل تفاصيل الخدمة" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/15 text-gray-200 text-xs font-bold transition-colors">
+                                    <i data-lucide="edit-3" class="w-4 h-4"></i><span>تعديل</span>
+                                </button>
+                                <button onclick="deleteService('${esc(srv.id)}')" title="حذف الخدمة" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-red-500/20 text-gray-300 hover:text-red-400 text-xs font-bold transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i><span>حذف</span>
+                                </button>
+                            </div>
+                        ` : `
+                            <span class="text-[11px] text-gray-500">عرض فقط</span>
+                        `}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Toggle Service Availability
+        function toggleServiceAvailability(id) {
+            if (!requireSuperAdmin('تغيير توفر الخدمة')) return;
+            const srv = state.services.find(s => s.id === id);
+            if (!srv) return;
+            srv.available = !srv.available;
+            saveServices();
+            addSystemLog(`تغيير توفر الخدمة "${srv.title}" إلى (${srv.available ? 'متاحة' : 'متوقفة'}).`);
+            renderAll();
+            showToast(`تم تحديث حالة الخدمة "${srv.title}" في واجهة العملاء`, 'info');
+        }
+
+        // Delete Service
+        async function deleteService(id) {
+            if (!requireSuperAdmin('حذف الخدمة')) return;
+            if (!(await askConfirm('هل أنت متأكد من حذف هذه الخدمة؟'))) return;
+            const target = state.services.find(s => s.id === id);
+            state.services = state.services.filter(s => s.id !== id);
+            saveServices();
+            addSystemLog(`حذف الخدمة الاستشارية "${target ? target.title : id}".`);
+            renderAll();
+            showToast('تم حذف الخدمة من القائمة', 'info');
+        }
+
+        // Open Add Service Modal
+        function openAddServiceModal() {
+            if (!requireSuperAdmin('إضافة خدمة جديدة')) return;
+            document.getElementById('serviceModalTitle').textContent = 'إضافة خدمة استشارية جديدة';
+            document.getElementById('editServiceId').value = '';
+            document.getElementById('serviceForm').reset();
+            const modal = document.getElementById('serviceModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Open Edit Service Modal
+        function openEditServiceModal(id) {
+            if (!requireSuperAdmin('تعديل بيانات الخدمة')) return;
+            const srv = state.services.find(s => s.id === id);
+            if (!srv) return;
+            document.getElementById('serviceModalTitle').textContent = 'تعديل الخدمة والسعر';
+            document.getElementById('editServiceId').value = srv.id;
+            document.getElementById('srvTitle').value = srv.title;
+            document.getElementById('srvDesc').value = srv.desc;
+            document.getElementById('srvPrice').value = srv.price;
+            document.getElementById('srvAvailable').value = srv.available ? 'true' : 'false';
+
+            const modal = document.getElementById('serviceModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Handle Add/Edit Service Form Submit
+        function handleServiceFormSubmit(e) {
+            e.preventDefault();
+            if (!requireSuperAdmin('حفظ تغييرات الخدمة')) return;
+            const editId = document.getElementById('editServiceId').value;
+            const title = document.getElementById('srvTitle').value.trim();
+            const desc = document.getElementById('srvDesc').value.trim();
+            const price = Math.max(0, Number(document.getElementById('srvPrice').value) || 0);
+            const available = document.getElementById('srvAvailable').value === 'true';
+
+            if (editId) {
+                const srv = state.services.find(s => s.id === editId);
+                if (srv) {
+                    srv.title = title;
+                    srv.desc = desc;
+                    srv.price = price;
+                    srv.available = available;
+                }
+                addSystemLog(`تعديل الخدمة "${title}" وتحديث سعرها إلى $${price}.`);
+                showToast('تم تحديث بيانات الخدمة وسعرها في واجهة العملاء', 'success');
+            } else {
+                const icons = ['trending-up', 'layers', 'award', 'briefcase', 'bar-chart-3'];
+                const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+                state.services.push({
+                    id: 'srv-' + Date.now(),
+                    title,
+                    desc,
+                    price,
+                    icon: randomIcon,
+                    available
+                });
+                addSystemLog(`إضافة خدمة استشارية جديدة "${title}" بسعر $${price}.`);
+                showToast('تمت إضافة الخدمة الجديدة ونشرها في واجهة العملاء', 'success');
+            }
+
+            saveServices();
+            renderAll();
+            closeModal('serviceModal');
+        }
+
+        // ===== Hero Gallery =====
+        const GALLERY_MAX = 12;
+        const galleryUI = { index: 0, timer: null, hover: false };
+        const visibleGallery = () => state.gallery.filter(g => g.visible);
+        const isLightboxOpen = () => document.getElementById('galleryLightbox').classList.contains('flex');
+
+        function saveGallery() {
+            return safeSet(STORAGE_KEYS.GALLERY, JSON.stringify(state.gallery));
+        }
+
+        function compressImage(file, maxDim = 1600, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = reject;
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = reject;
+                    img.onload = () => {
+                        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#0a0d12';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleGalleryUpload(event) {
+            if (!requireAdmin()) return;
+            const files = Array.from(event.target.files || []).filter(f => f.type.startsWith('image/'));
+            event.target.value = '';
+            if (!files.length) return;
+            const room = GALLERY_MAX - state.gallery.length;
+            if (room <= 0) {
+                showToast(`وصلت للحد الأقصى (${GALLERY_MAX} صورة). احذف صورة لرفع غيرها.`, 'warning');
+                return;
+            }
+            let added = 0;
+            for (const file of files.slice(0, room)) {
+                try {
+                    const src = await compressImage(file);
+                    state.gallery.push({ id: 'img-' + Date.now() + '-' + added, src, visible: true });
+                    added++;
+                } catch { /* skip unreadable image */ }
+            }
+            if (!added) { showToast('تعذر قراءة الصور المحددة.', 'warning'); return; }
+            if (!saveGallery()) { state.gallery.splice(state.gallery.length - added, added); return; }
+            addSystemLog(`رفع ${added} صورة إلى معرض واجهة العملاء.`);
+            renderGalleryAdmin();
+            renderHeroGallery();
+            showToast(files.length > room ? `تم رفع ${added} صورة (الحد الأقصى ${GALLERY_MAX}).` : `تم رفع ${added} صورة بنجاح`, 'success');
+        }
+
+        function toggleGalleryImage(id) {
+            if (!requireAdmin()) return;
+            const g = state.gallery.find(x => x.id === id);
+            if (!g) return;
+            g.visible = !g.visible;
+            saveGallery();
+            addSystemLog(`${g.visible ? 'عرض' : 'إيقاف'} صورة في معرض واجهة العملاء.`);
+            renderGalleryAdmin();
+            renderHeroGallery();
+            showToast(g.visible ? 'تم عرض الصورة في الواجهة' : 'تم إيقاف عرض الصورة', 'info');
+        }
+
+        async function deleteGalleryImage(id) {
+            if (!requireAdmin()) return;
+            if (!(await askConfirm('هل تريد حذف هذه الصورة نهائياً؟'))) return;
+            state.gallery = state.gallery.filter(x => x.id !== id);
+            saveGallery();
+            addSystemLog('حذف صورة من معرض واجهة العملاء.');
+            renderGalleryAdmin();
+            renderHeroGallery();
+            showToast('تم حذف الصورة', 'info');
+        }
+
+        function renderGalleryAdmin() {
+            const grid = document.getElementById('galleryAdminGrid');
+            if (!grid) return;
+            const shown = visibleGallery().length;
+            document.getElementById('galleryAdminCount').textContent = `${state.gallery.length} / ${GALLERY_MAX} صورة • ${shown} معروضة`;
+            if (!state.gallery.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-gray-500 bg-obsidian/50 rounded-2xl border border-white/5">لا توجد صور مرفوعة بعد. ارفع صوراً لتظهر في الشريط الأول.</div>`;
+                return;
+            }
+            grid.innerHTML = state.gallery.map(g => `
+                <div class="bg-obsidian/85 rounded-2xl border border-white/10 overflow-hidden">
+                    <div class="relative aspect-video bg-charcoal">
+                        <img src="${esc(g.src)}" alt="صورة المعرض" class="w-full h-full object-cover ${g.visible ? '' : 'opacity-40 grayscale'}">
+                        <span class="absolute top-2 right-2 text-[11px] font-bold px-2.5 py-1 rounded-lg border ${g.visible ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-red-500/15 text-red-400 border-red-500/30'}">${g.visible ? '● معروضة' : '○ موقوفة'}</span>
+                    </div>
+                    <div class="p-3 flex items-center justify-between gap-2">
+                        <button onclick="toggleGalleryImage('${esc(g.id)}')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-emerald-500/20 text-gray-200 hover:text-emerald-400 text-xs font-bold transition-colors">
+                            <i data-lucide="${g.visible ? 'eye-off' : 'eye'}" class="w-4 h-4"></i><span>${g.visible ? 'إيقاف' : 'عرض'}</span>
+                        </button>
+                        <button onclick="deleteGalleryImage('${esc(g.id)}')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-red-500/20 text-gray-300 hover:text-red-400 text-xs font-bold transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i><span>حذف</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            refreshIcons();
+        }
+
+        function renderHeroGallery() {
+            const wrap = document.getElementById('heroGallery');
+            if (!wrap) return;
+            clearInterval(galleryUI.timer);
+            const items = visibleGallery();
+            if (!items.length) {
+                wrap.classList.add('hidden');
+                wrap.innerHTML = '';
+                return;
+            }
+            wrap.classList.remove('hidden');
+            if (galleryUI.index >= items.length) galleryUI.index = 0;
+            const multi = items.length > 1;
+            wrap.innerHTML = `
+                <div class="rounded-[2rem] p-[1.5px] bg-gradient-to-br from-amber-400/60 via-white/10 to-emerald-400/60 emerald-glow">
+                    <div id="galleryStage" class="relative rounded-[calc(2rem-1.5px)] overflow-hidden bg-obsidian aspect-[16/10] sm:aspect-[21/9] cursor-zoom-in" onclick="openGalleryLightbox()">
+                        ${items.map((g, i) => `<img src="${esc(g.src)}" alt="صورة ${i + 1}" class="gallery-slide absolute inset-0 w-full h-full object-cover">`).join('')}
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-obsidian/20 pointer-events-none"></div>
+                        <div class="absolute top-4 right-4 px-3 py-1 rounded-full glass-card text-[11px] font-bold text-amber-400 tracking-widest" dir="ltr"><span id="galleryCounter"></span></div>
+                        <div class="absolute top-4 left-4 p-2 rounded-full glass-card text-white/80"><i data-lucide="maximize-2" class="w-4 h-4"></i></div>
+                        ${multi ? `
+                        <button onclick="event.stopPropagation(); stepGallery(-1, true)" title="السابق" class="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full glass-card text-white hover:bg-amber-500 hover:text-obsidian transition-all"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+                        <button onclick="event.stopPropagation(); stepGallery(1, true)" title="التالي" class="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full glass-card text-white hover:bg-amber-500 hover:text-obsidian transition-all"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+                        <div class="absolute bottom-4 inset-x-0 flex items-center justify-center gap-1.5">
+                            ${items.map((_, i) => `<button onclick="event.stopPropagation(); showGallerySlide(${i}, true)" class="gallery-dot h-1.5 w-1.5 rounded-full bg-white/40 transition-all" aria-label="صورة ${i + 1}"></button>`).join('')}
+                        </div>` : ''}
+                    </div>
+                </div>
+                ${multi ? `
+                <div class="flex items-center justify-center gap-2.5 mt-4 overflow-x-auto pb-1">
+                    ${items.map((g, i) => `<button onclick="showGallerySlide(${i}, true)" class="gallery-thumb shrink-0 w-20 sm:w-24 aspect-video rounded-xl overflow-hidden border-2 border-transparent opacity-50 hover:opacity-100 transition-all"><img src="${esc(g.src)}" alt="" class="w-full h-full object-cover"></button>`).join('')}
+                </div>` : ''}
+            `;
+            const stage = document.getElementById('galleryStage');
+            stage.addEventListener('mouseenter', () => { galleryUI.hover = true; });
+            stage.addEventListener('mouseleave', () => { galleryUI.hover = false; });
+            let startX = null;
+            stage.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+            stage.addEventListener('touchend', (e) => {
+                if (startX === null) return;
+                const dx = e.changedTouches[0].clientX - startX;
+                startX = null;
+                if (Math.abs(dx) > 50) stepGallery(dx < 0 ? 1 : -1, true);
+            });
+            refreshIcons();
+            showGallerySlide(galleryUI.index);
+            if (multi) galleryUI.timer = setInterval(() => {
+                if (!galleryUI.hover && !document.hidden && !isLightboxOpen()) stepGallery(1);
+            }, 5500);
+        }
+
+        function showGallerySlide(i, userDriven = false) {
+            const items = visibleGallery();
+            if (!items.length) return;
+            galleryUI.index = (i + items.length) % items.length;
+            const idx = galleryUI.index;
+            document.querySelectorAll('#heroGallery .gallery-slide').forEach((el, n) => el.classList.toggle('active', n === idx));
+            document.querySelectorAll('#heroGallery .gallery-dot').forEach((el, n) => {
+                el.classList.toggle('w-7', n === idx); el.classList.toggle('bg-amber-400', n === idx);
+                el.classList.toggle('w-1.5', n !== idx); el.classList.toggle('bg-white/40', n !== idx);
+            });
+            document.querySelectorAll('#heroGallery .gallery-thumb').forEach((el, n) => {
+                el.classList.toggle('border-emerald-400', n === idx); el.classList.toggle('opacity-100', n === idx);
+                el.classList.toggle('border-transparent', n !== idx); el.classList.toggle('opacity-50', n !== idx);
+                if (userDriven && n === idx) el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+            });
+            const pad = (n) => String(n).padStart(2, '0');
+            const counter = document.getElementById('galleryCounter');
+            if (counter) counter.textContent = `${pad(idx + 1)} / ${pad(items.length)}`;
+            if (isLightboxOpen()) document.getElementById('lightboxImg').src = items[idx].src;
+        }
+
+        function stepGallery(dir, userDriven = false) {
+            showGallerySlide(galleryUI.index + dir, userDriven);
+        }
+
+        function openGalleryLightbox() {
+            const items = visibleGallery();
+            if (!items.length) return;
+            document.getElementById('lightboxImg').src = items[galleryUI.index].src;
+            const box = document.getElementById('galleryLightbox');
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            refreshIcons();
+        }
+
+        // Custom Toast Notification System
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'border-emerald-500/40 bg-charcoal/95 text-emerald-300',
+                warning: 'border-amber-500/40 bg-charcoal/95 text-amber-300',
+                info: 'border-blue-500/40 bg-charcoal/95 text-blue-300'
+            };
+
+            const icons = {
+                success: 'check-circle-2',
+                warning: 'alert-triangle',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto glass-card border ${styles[type] || styles.success} px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-bold transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${icons[type] || icons.success}" class="w-5 h-5 shrink-0"></i><span class="leading-snug"></span>`;
+            toast.querySelector('span').textContent = message;
+
+            container.appendChild(toast);
+            refreshIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+    </script>
+</body>
+</html>
